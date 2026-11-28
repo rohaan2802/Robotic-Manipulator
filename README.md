@@ -55,6 +55,8 @@ This repository consolidates robotic manipulator engineering coursework and simu
 - **Reachable Workspace & Manipulability Analyzer (`workspace_analyzer.m`)** — Monte Carlo joint-space sampling computing maximum radial reach and Yoshikawa's manipulability index $w = \sqrt{\det(JJ^T)}$.
 - **Trajectory Planning & Benchmarking (`quintic_trajectory.m`, `cubic_vs_quintic_benchmark.m`)** — Solves the 6×6 boundary-value system $A\mathbf{a} = \mathbf{b}$ for rest-to-rest motion ($t_0 = 3\text{ s} \to t_f = 8\text{ s}$, $q: 0 \to \pi/2\text{ rad}$) and benchmarks 5th-order quintic vs. 3rd-order cubic profiles.
 - **Workshop Manipulator Labs (`src/workshops/`)** — 2-DOF Prismatic–Revolute (`NAO_ROB`) `SerialLink` simulation and Puma 560 closed-form `ikine6s` target pose verification, plus 7 unique workshop/toolbox PDF manuals.
+- **Automated Verification (`tests/`)** — Both a MATLAB test suite (`verify_kinematics.m`, `run_demo.m`) and a zero-MATLAB-dependency Python verification script (`verify_python_sim.py`).
+
 
 ---
 
