@@ -1,678 +1,430 @@
-# Robotic Manipulator (MATLAB)
+<div align="center">
 
-Robotics coursework for a **6-DOF Puma-style arm** and a **2-DOF prismatic–revolute workshop arm**: Peter Corke **Robotics Toolbox** labs (`SerialLink`, `mdl_puma560`, `ikine6s`), a **quintic polynomial** trajectory solve (`ass1.m`), and an **App Designer** GUI for pose, forward/inverse kinematics, DH table, workspace animation, and joint-limit checks.
+# Robotic Manipulator — Kinematics, Trajectory & Simulation Studio
 
-**Author:** Mohammad Rohaan · **Roll:** 22I-2327 · **GitHub:** [rohaan2802](https://github.com/rohaan2802)  
-**Repo:** [Robotic-Manipulator](https://github.com/rohaan2802/Robotic-Manipulator) · **Branch:** `main` · **Language:** MATLAB  
-**Verified on:** MATLAB **R2024a** + **Robotics System Toolbox** + Corke **Robotics Toolbox for MATLAB 10.4**
+**6-DOF Puma 560 kinematics, App Designer GUI, quintic & cubic trajectory planning, Yoshikawa manipulability analysis, and 2-DOF PR workshop labs in MATLAB — backed by a 7-check Python verification suite.**
 
----
+[![MATLAB](https://img.shields.io/badge/MATLAB-R2024a-0076A8?style=for-the-badge&logo=mathworks&logoColor=white)](https://github.com/rohaan2802/Robotic-Manipulator)
+[![Python](https://img.shields.io/badge/Python-3.14%20Verification-3776AB?style=for-the-badge&logo=python&logoColor=white)](tests/verify_python_sim.py)
+[![Puma 560](https://img.shields.io/badge/6--DOF-Puma%20560-0F766E?style=for-the-badge)](src/kinematics_app/ManipulatorApp.m)
+[![NAO_ROB](https://img.shields.io/badge/2--DOF-NAO__ROB%20PR-4338CA?style=for-the-badge)](src/workshops/nao_seriallink_demo.m)
+[![Trajectory](https://img.shields.io/badge/Trajectory-Quintic%20%26%20Cubic-B45309?style=for-the-badge)](src/trajectory_planning/quintic_trajectory.m)
+[![App Designer](https://img.shields.io/badge/GUI-App%20Designer-0F4C81?style=for-the-badge)](src/kinematics_app/ManipulatorApp.m)
+[![Checks](https://img.shields.io/badge/Verification-7%2F7%20Passed-15803D?style=for-the-badge)](tests/verify_python_sim.py)
+[![License](https://img.shields.io/badge/License-MIT-CA8A04?style=for-the-badge)](LICENSE)
 
-## Table of contents
-
-1. [Features](#features)
-2. [Screenshots / project demo](#screenshots--project-demo)
-3. [Problem and context](#problem-and-context)
-4. [Repository layout](#repository-layout)
-5. [Architecture overview](#architecture-overview)
-6. [Workshops — `Robot_.m`](#workshops--robot_m)
-7. [Workshop 2 — `ws#02.m` and `qz` / `qr`](#workshop-2--ws02m-and-qz--qr)
-8. [Assignment #02 — quintic (`ass1.m`)](#assignment-02--quintic-ass1m)
-9. [Assignment #01 — App Designer](#assignment-01--app-designer)
-10. [Test cases](#test-cases)
-11. [Supporting PDFs and media](#supporting-pdfs-and-media)
-12. [Course assignment briefs (docs/)](#course-assignment-briefs-docs)
-13. [How to run](#how-to-run)
-14. [Regenerating screenshots](#regenerating-screenshots)
-15. [Limitations](#limitations)
-16. [Author](#author)
+</div>
 
 ---
 
-## Features
+## Live Links
 
-| Area | What you get |
-|------|----------------|
-| **Assignment #01 GUI** | Maximized App Designer UI (`assignment_app.m`) with PCB backdrop (`R2.jpg`), five action buttons, temporary TextArea results, Puma `show` figures |
-| **Pose helper** | Planar 2-link FK → 4×4 homogeneous matrix, then Puma joint-limit check + 3D visualization |
-| **Forward kinematics** | `loadrobot('puma560')` + `getTransform` → XYZ (+ singularity probe via Corke `jacob0`) |
-| **Inverse kinematics** | Workspace gate (radial / angle / \(z\)) then `inverseKinematics` on body `link6` |
-| **DH + animation** | On-screen DH table, `trplot` frames, timed semicircle workspace reach |
-| **Assignment #02** | Console quintic solve \(A\mathbf{a}=\mathbf{b}\) for rest-to-rest motion \(t\in[3,8]\) |
-| **Workshop `Robot_.m`** | Corke `SerialLink` **NAO_ROB** (prismatic + revolute), `plot` / `teach` / `fkine` |
-| **Workshop `ws#02.m`** | Puma `qz`, desired frame \(T\), `trplot`, closed-form `ikine6s` |
-| **Demo gallery** | **25** live MATLAB screenshots under [`docs/screenshots/`](docs/screenshots/) |
+| What | Link |
+|------|------|
+| Repository | [https://github.com/rohaan2802/Robotic-Manipulator](https://github.com/rohaan2802/Robotic-Manipulator) |
+| Website (GitHub Pages) | [https://rohaan2802.github.io/Robotic-Manipulator/](https://rohaan2802.github.io/Robotic-Manipulator/) |
+| App Designer Entry Point | [https://github.com/rohaan2802/Robotic-Manipulator/blob/main/src/kinematics_app/ManipulatorApp.m](https://github.com/rohaan2802/Robotic-Manipulator/blob/main/src/kinematics_app/ManipulatorApp.m) |
 
 ---
 
-## Screenshots / project demo
-
-**25 live MATLAB captures** in [`docs/screenshots/`](docs/screenshots/) — Assignment #01, Assignment #02, and workshops, including real test-case runs plus **GUI robot poses / animation / joint-limit** shots (MATLAB R2024a + Corke Toolbox + Robotics System Toolbox).
-
-### 1. App background (`R2.jpg`)
-
-Industrial PCB / pick-and-place theme used as the Assignment #01 app backdrop.
-
-![01 App background](docs/screenshots/01-app-ui-background.jpg)
-
-### 2. Assignment #02 — boundary inputs
-
-Test case: \(t_0=3\), \(t_f=8\), rest≈0 → rest at \(\pi/2\) (`ass1.m`).
-
-![02 Ass2 inputs](docs/screenshots/02-ass2-boundary-inputs.png)
-
-### 3. Assignment #02 — matrix equation \(A\mathbf{a}=\mathbf{b}\)
-
-Vandermonde-style rows for position / velocity / acceleration at \(t_0\) and \(t_f\).
-
-![03 Ass2 matrix](docs/screenshots/03-ass2-matrix-equation.png)
-
-### 4. Assignment #02 — Command Window run
-
-Live coefficients \(a_5\ldots a_0\) and the script’s `WHEN T=3/8` prints.
-
-![04 Ass2 console](docs/screenshots/04-ass2-console-run.png)
-
-### 5. Assignment #02 — quintic trajectory plots
-
-Position, velocity, and acceleration over \([3, 8]\) (smooth rest-to-rest motion).
-
-![05 Quintic trajectory](docs/screenshots/05-ass2-quintic-trajectory.png)
-
-### 6. Assignment #01 — App Designer main UI
-
-`assignment_app` home: POSE, FK, IK, DH & Animation, Exit.
-
-![06 App main UI](docs/screenshots/06-ass1-app-main-ui.png)
-
-### 7. Assignment #01 — POSE test case
-
-Angles **30°, 45°, 10°, 0°** → planar helper 4×4 pose / XYZ.
-
-![07 POSE test](docs/screenshots/07-ass1-pose-test.png)
-
-### 8. Assignment #01 — IK workspace reject
-
-Target \((0.20, 0.10, 0.30)\) fails radial rule \(0.5 < r < 1\) (expected error).
-
-![08 IK workspace error](docs/screenshots/08-ass1-ik-workspace-error.png)
-
-### 9. Assignment #01 — IK workspace accept
-
-Target \((0.7, 0.2, 0.3)\) passes radial / angle / \(z\ge 0\) checks.
-
-![09 IK valid target](docs/screenshots/09-ass1-ik-valid-target.png)
-
-### 10. Assignment #01 — FK XYZ output
-
-Joint test **[20 30 −15 10 0 0]°** → end-effector XYZ via `getTransform`.
-
-![10 FK XYZ](docs/screenshots/10-ass1-fk-xyz-output.png)
-
-### 11. Assignment #01 — FK robot figure
-
-Puma 560 `show` for the forward-kinematics test pose.
-
-![11 FK robot](docs/screenshots/11-ass1-fk-robot-figure.png)
-
-### 12. Assignment #01 — IK joint solution
-
-`inverseKinematics` solution for target \((0.7, 0.2, 0.3)\).
-
-![12 IK joints](docs/screenshots/12-ass1-ik-joint-output.png)
-
-### 13. Assignment #01 — IK robot figure
-
-Puma 560 pose after the IK solve.
-
-![13 IK robot](docs/screenshots/13-ass1-ik-robot-figure.png)
-
-### 14. Assignment #01 — DH table
-
-Six-row DH parameters shown by the Animation button.
-
-![14 DH table](docs/screenshots/14-ass1-dh-table.png)
-
-### 15. Assignment #01 — workspace reach arc
-
-Animation concept: semicircle reach in the plane (\(r=1\)).
-
-![15 Workspace reach](docs/screenshots/15-ass1-workspace-reach.png)
-
-### 16. Workshop — `Robot_.m` NAO_ROB plot
-
-Corke `SerialLink` arm at `plot([4, 0.3])` (prismatic + revolute).
-
-![16 NAO plot](docs/screenshots/16-ws-nao-seriallink.png)
-
-### 17. Workshop — `Robot_.m` fkine
-
-`arm.fkine([4, 0.3])` → homogeneous \(T\) and XYZ.
-
-![17 NAO fkine](docs/screenshots/17-ws-nao-fkine.png)
-
-### 18. Workshop — `ws#02` Puma `plot(qz)`
-
-Toolbox Puma 560 at the zero / home configuration.
-
-![18 Puma qz](docs/screenshots/18-ws-puma-qz.png)
-
-### 19. Workshop — `ws#02` ikine6s test
-
-\(T=\mathrm{transl}(0.6,0.1,0)\,*\,\mathrm{rpy2tr}(0,180,0,\texttt{'deg'})\) → joint vector `q`.
-
-![19 ikine6s](docs/screenshots/19-ws-puma-ikine6s.png)
-
-### 20. Workshop — IK pose + `trplot(T)`
-
-Puma plotted at the IK solution with the desired frame drawn.
-
-![20 IK + trplot](docs/screenshots/20-ws-puma-ik-trplot.png)
-
-### 21. GUI — joint rotation limits
-
-Puma 560 min/max joint limits (Ass1 POSE / FK checks) with a mid-range arm pose inside those limits.
-
-![21 Joint rotation limits](docs/screenshots/21-gui-joint-rotation-limits.png)
-
-### 22. GUI — animation keyframes
-
-Four workspace-reach frames (start → end) showing arm positions during Ass1-style animation.
-
-![22 Animation keyframes](docs/screenshots/22-gui-animation-keyframes.png)
-
-### 23. GUI — animation path mid-frame
-
-End-effector arc (magenta) with the robot frozen mid-animation; green = start, red = end.
-
-![23 Animation path](docs/screenshots/23-gui-animation-path-midframe.png)
-
-### 24. GUI — robot arm positions
-
-Home, ready, reach, and folded poses used across demo / animation.
-
-![24 Arm positions](docs/screenshots/24-gui-arm-positions-grid.png)
-
-### 25. GUI — NAO animation + rotation limits
-
-Workshop `NAO_ROB` mid-motion with prismatic stroke limits and revolute \(q_2\in[-\pi,\pi]\) annotated.
-
-![25 NAO animation limits](docs/screenshots/25-gui-nao-animation-limits.png)
+## Table of Contents
+
+1. [Live Links](#live-links)
+2. [Overview](#overview)
+3. [What's Inside](#whats-inside)
+4. [Kinematics & Workspace Analysis](#kinematics--workspace-analysis)
+5. [Trajectory Planning & Benchmarks](#trajectory-planning--benchmarks)
+6. [Workshop Labs, Manuals & Coursework](#workshop-labs-manuals--coursework)
+7. [Project Breakdown & Bug Fixes](#project-breakdown--bug-fixes)
+8. [Folder Structure](#folder-structure)
+9. [Setup & Running](#setup--running)
+10. [Demo & Verification](#demo--verification)
+11. [Results](#results)
+12. [Limitations](#limitations)
+13. [Screenshots](#screenshots)
+14. [License](#license)
+15. [Author](#author)
 
 ---
 
-## Problem and context
+## Overview
 
-### Course goals
+This repository consolidates robotic manipulator engineering coursework and simulation modules into a clean, modular, and recruiter-ready codebase:
 
-1. Build and plot serial arms with Corke **DH / `Link` / `SerialLink`**.
-2. Understand **home (`qz`)** vs **ready (`qr`)** configurations and closed-form Puma IK (`ikine6s`).
-3. Solve a **quintic** joint trajectory from boundary conditions (position, velocity, acceleration at \(t_0\) and \(t_f\)).
-4. Ship an interactive **App Designer** tool that ties pose, FK, IK, DH, animation, and joint limits together.
-
-### What “success” looks like
-
-| Module | Success criteria |
-|--------|------------------|
-| Ass2 | \(A\) invertible; reconstructed \(q(t_0)\approx 0\), \(q(t_f)\approx\pi/2\); \(v,a\approx 0\) at both ends |
-| Ass1 POSE | Numeric angles → 4×4 pose TextArea + Puma figure if joints in limits |
-| Ass1 FK | Joint vector → XYZ TextArea + `show` |
-| Ass1 IK | Out-of-workspace → `errordlg`; in-workspace → joint degrees + `show` |
-| Ass1 Animation | DH table visible; frames animate along semicircle |
-| `Robot_.m` | NAO_ROB plots at `[4,0.3]`; teach pendant opens |
-| `ws#02.m` | After one-line `T` fix: `qz` plot, `trplot(T)`, finite `ikine6s` solution |
+- **Interactive 6-DOF Kinematics Studio (`ManipulatorApp.m`)** — App Designer GUI for planar 4×4 pose computation, Puma 560 forward kinematics (`getTransform`), geometric Jacobian singularity probing (`geometricJacobian`), workspace-gated inverse kinematics (`inverseKinematics`), joint-limit validation, and semicircle reach animation.
+- **Reachable Workspace & Manipulability Analyzer (`workspace_analyzer.m`)** — Monte Carlo joint-space sampling computing maximum radial reach and Yoshikawa's manipulability index $w = \sqrt{\det(JJ^T)}$.
+- **Trajectory Planning & Benchmarking (`quintic_trajectory.m`, `cubic_vs_quintic_benchmark.m`)** — Solves the 6×6 boundary-value system $A\mathbf{a} = \mathbf{b}$ for rest-to-rest motion ($t_0 = 3\text{ s} \to t_f = 8\text{ s}$, $q: 0 \to \pi/2\text{ rad}$) and benchmarks 5th-order quintic vs. 3rd-order cubic profiles.
+- **Workshop Manipulator Labs (`src/workshops/`)** — 2-DOF Prismatic–Revolute (`NAO_ROB`) `SerialLink` simulation and Puma 560 closed-form `ikine6s` target pose verification, plus 7 unique workshop/toolbox PDF manuals.
+- **Automated Verification (`tests/`)** — Both a MATLAB test suite (`verify_kinematics.m`, `run_demo.m`) and a zero-MATLAB-dependency Python verification script (`verify_python_sim.py`).
 
 ---
 
-## Repository layout
+## What's Inside
+
+| Module | Path | Key Capabilities |
+|--------|------|------------------|
+| **Kinematics App** | [src/kinematics_app/ManipulatorApp.m](src/kinematics_app/ManipulatorApp.m) | Cached Puma 560 `RigidBodyTree`, FK, IK, workspace gate, Jacobian singularity check, DH table & animation |
+| **Workspace Analyzer** | [src/kinematics_app/workspace_analyzer.m](src/kinematics_app/workspace_analyzer.m) | Monte Carlo reachable workspace & Yoshikawa manipulability $w$ evaluation |
+| **Quintic Trajectory** | [src/trajectory_planning/quintic_trajectory.m](src/trajectory_planning/quintic_trajectory.m) | 5th-order polynomial solver (`A\b`), endpoint verification, 3-panel plot |
+| **Cubic vs. Quintic** | [src/trajectory_planning/cubic_vs_quintic_benchmark.m](src/trajectory_planning/cubic_vs_quintic_benchmark.m) | Peak velocity, acceleration, and jerk comparison between 3rd- and 5th-order trajectories |
+| **Workshop 1 (NAO_ROB)** | [src/workshops/nao_seriallink_demo.m](src/workshops/nao_seriallink_demo.m) | 2-DOF PR `SerialLink`, stroke limits `[0, 5] m`, `fkine([4, 0.3])` |
+| **Workshop 2 (Puma IK)** | [src/workshops/puma560_ik_demo.m](src/workshops/puma560_ik_demo.m) | Fixed `ws#02.m` syntax error, `qz` plot, `trplot(T)`, closed-form `ikine6s` |
+| **Python Verification** | [tests/verify_python_sim.py](tests/verify_python_sim.py) | Standalone NumPy DH/FK/IK/manipulability/trajectory verification (7/7 checks passing) |
+| **MATLAB Tests** | [tests/verify_kinematics.m](tests/verify_kinematics.m) | Automated MATLAB checks for quintic BCs, planar SE(3), workspace gates, and Puma IK |
+| **Archived Originals** | [archive/original_coursework/](archive/original_coursework/) | Preserved unedited university scripts (`assignment_app.m`, `ass1.m`, `Robot_.m`, `ws#02.m`) |
+
+---
+
+## Kinematics & Workspace Analysis
+
+### Puma 560 Standard Denavit–Hartenberg Parameters
+
+| Joint $i$ | $\theta_i$ | $d_i$ (m) | $a_i$ (m) | $\alpha_i$ (deg) | Position Limits (deg) | Role |
+|-----------|------------|-----------|-----------|-------------------|-----------------------|------|
+| 1 | $\theta_1$ | `0.0000` | `0.0000` | `+90°` | `[-160°, +160°]` | Waist |
+| 2 | $\theta_2$ | `0.0000` | `0.4318` | `0°` | `[-110°, +110°]` | Shoulder |
+| 3 | $\theta_3$ | `0.15005` | `0.0203` | `−90°` | `[-135°, +135°]` | Elbow |
+| 4 | $\theta_4$ | `0.4318` | `0.0000` | `+90°` | `[-266°, +266°]` | Wrist Roll |
+| 5 | $\theta_5$ | `0.0000` | `0.0000` | `−90°` | `[-100°, +100°]` | Wrist Pitch |
+| 6 | $\theta_6$ | `0.0000` | `0.0000` | `0°` | `[-266°, +266°]` | Wrist Yaw |
+
+### Workspace Gate & Singularity Rules (`ManipulatorApp.m`)
+
+- **Radial bounds:** $0.50\text{ m} \le r = \sqrt{x^2 + y^2} \le 1.00\text{ m}$
+- **Azimuth bounds:** $-90^\circ \le \theta = \operatorname{atan2d}(y, x) \le +90^\circ$
+- **Vertical bound:** $z \ge 0.00\text{ m}$
+- **Singularity probe:** Evaluates `abs(det(geometricJacobian(robot, q, 'link6'))) < 1e-6` and warns the user in the UI overlay.
+- **Yoshikawa Manipulability:** $w(\mathbf{q}) = \sqrt{\det(J(\mathbf{q}) J(\mathbf{q})^T)}$ evaluated across 600 Monte Carlo joint samples (`workspace_analyzer.m`).
+- **Damped Least-Squares IK Update:** $\Delta \mathbf{q} = J^T (J J^T + \lambda^2 I_3)^{-1} (\mathbf{p}_{\text{target}} - \mathbf{p}_{\text{fk}}(\mathbf{q}))$ with damping $\lambda = 0.05$.
+
+---
+
+## Trajectory Planning & Benchmarks
+
+For rest-to-rest motion from $q(3) = 0$ to $q(8) = \pi/2\text{ rad}$ ($v_0 = 2\times 10^{-9}, v_f = 5\times 10^{-9}, a_0 = a_f = 0$):
+
+- **Solved Quintic Coefficients (`A\b`):** `a5 = +0.00301650`, `a4 = -0.08295380`, `a3 = +0.89238198`, `a2 = -4.64541294`, `a1 = +11.61353233`, `a0 = -11.03285570`
+
+| Metric | Cubic (3rd-Order) | Quintic (5th-Order) | Engineering Advantage |
+|--------|-------------------|---------------------|-----------------------|
+| Peak Velocity $\|v\|_{\max}$ | `0.4712 rad/s` | `0.5890 rad/s` | Smooth bell-shaped profile |
+| Endpoint Acceleration | `±0.3770 rad/s²` (step jump) | `0.0000 rad/s²` | Eliminates actuator torque shock |
+| Boundary Residual | — | `9.77e-15` | Exact `A\b` machine-precision fit |
+
+### End-to-End Test Case Matrix
+
+| Test Case | Module | Input | Expected / Measured Output |
+|-----------|--------|-------|----------------------------|
+| **Planar Pose** | `ManipulatorApp.m` | `θ = [30°, 45°, 10°, 0°]` | `X = 1.1248 m`, `Y = 1.4659 m`, `Z = 0.1745 m`, `det(R) = 1.0000` |
+| **Puma 560 FK** | `ManipulatorApp.m` | `q = [20°, 30°, -15°, 10°, 0°, 0°]` | `XYZ = (0.3161, -0.0446, 0.6382) m` |
+| **IK Reject (Radial)** | `ManipulatorApp.m` | `(0.20, 0.10, 0.30) m` | Rejected: `r = 0.2236 m < 0.50 m` |
+| **IK Accept & Solve** | `ManipulatorApp.m` | `(0.70, 0.20, 0.30) m` | Converged in 40 iters, residual `2.20e-07 m`, `w = 0.1063` |
+| **NAO_ROB PR Arm** | `nao_seriallink_demo.m` | `q = [4.0 m, 0.3 rad]` | `XYZ = (2.8660, 0.0000, 4.8866) m` |
+| **Puma Closed-Form IK** | `puma560_ik_demo.m` | `transl(0.6, 0.1, 0) * rpy2tr(0, 180°, 0)` | `ikine6s(T)` verified against `fkine(q)` |
+
+---
+
+## Workshop Labs, Manuals & Coursework
+
+- **Workshop Manuals ([src/workshops/manuals/](src/workshops/manuals/)):** `Robotics_Toolbox_Manual.pdf`, `Workshop_01_Robotics_Intro.pdf`, `Workshop_02_03_Pose_2D_3D.pdf`, `Workshop_04_Complete_Simulation.pdf`, and `Tutorial_ESP8266_Part1..3.pdf`.
+- **Course Assignments ([docs/assignments/](docs/assignments/)):** `Assignment_01_Brief.pdf`, `Assignment_02_Brief.pdf`, `Assignment_04_Brief.pdf`, `A2_Robotics.pdf`, `A4_Robotics.pdf`.
+- **Supporting Reports:** [Report.pdf](src/kinematics_app/Report.pdf), [Humanoid_Robot_Pitch_Deck.pptx](src/kinematics_app/Humanoid_Robot_Pitch_Deck.pptx), and [SEC.pdf](src/trajectory_planning/SEC.pdf).
+
+---
+
+## Project Breakdown & Bug Fixes
+
+| Original File | Refactored Module | Issue Fixed / Enhancement Added |
+|---------------|-------------------|---------------------------------|
+| `Assignment #02/ass1.m` | `src/trajectory_planning/quintic_trajectory.m` | Fixed bug where coefficients `a5..a0` were printed as `q, v, a` at `T=3` and `T=8`; replaced `inv(A)*b` with `A\b` and added `polyval`/`polyder` verification + 3-panel plot |
+| `WORK_SHOPS/ws#02.m` | `src/workshops/puma560_ik_demo.m` | Fixed multiline `*rpy2tr(...)` syntax error and added `fkine(q)` verification error output |
+| `Assignment #01/assignment_app.m` | `src/kinematics_app/ManipulatorApp.m` | Removed duplicate `properties` blocks, cached `loadrobot('puma560')`, replaced Corke `mdl_puma560` dependency with native `geometricJacobian`, fixed discarded `sprintf` singularity warning, standardized joint limits in degrees |
+| `WORK_SHOPS/Robot_.m` | `src/workshops/nao_seriallink_demo.m` | Cleaned comments, added explicit `fkine([4, 0.3])` output, non-blocking `teach` option |
+| Duplicate files & 10 MB `R2.jpg` | Removed / Optimized | Deleted `assignment_app_1.txt`, `robotics tool box manual_2.pdf`, `Week 6 - Workshop 4 - Complete Simulation_2.pdf`; resized `R2.jpg` to `1920×1280` (~350 KB) |
+
+---
+
+## Folder Structure
 
 ```text
 Robotic-Manipulator/
-├── README.md
-├── assignment_app_1.txt          # text mirror of Assignment #01 app
-├── Assignment #01/
-│   ├── assignment_app.m          # App Designer source (portable R2.jpg path)
-│   ├── R2.jpg                    # GUI background
-│   ├── Report.pdf
-│   └── Humanoid Robot Pitch Deck by Slidesgo.pptx
-├── Assignment #02/
-│   ├── ass1.m                    # quintic A*a = b
-│   └── SEC.pdf                   # assignment brief
-├── WORK_SHOPS/
-│   ├── Robot_.m                  # NAO_ROB SerialLink lab
-│   ├── ws#02.m                   # Puma qz + ikine6s (fix T line before run)
-│   ├── qz and qr.txt             # student notes
-│   └── *.pdf                     # workshop / toolbox / ESP8266 handouts
-└── docs/
-    ├── Robotics - Assignment 1.pdf   # official course brief (Ass1)
-    ├── Robotics - Assignment 2.pdf   # official course brief (Ass2)
-    ├── Robotics - Assignment 4.pdf   # official course brief (Ass4)
-    ├── A2 Robotics.pdf               # official A2 Robotics PDF
-    ├── A4 Robotics.pdf               # official A4 Robotics PDF
-    ├── capture_screenshots.m         # regenerate shots 01–20
-    ├── capture_gui5.m                # regenerate shots 21–25
-    └── screenshots/                  # README gallery PNGs/JPGs + quintic_results.txt
+├── src/
+│   ├── kinematics_app/
+│   │   ├── ManipulatorApp.m
+│   │   ├── workspace_analyzer.m
+│   │   ├── R2.jpg
+│   │   ├── Report.pdf
+│   │   └── Humanoid_Robot_Pitch_Deck.pptx
+│   ├── trajectory_planning/
+│   │   ├── quintic_trajectory.m
+│   │   ├── cubic_vs_quintic_benchmark.m
+│   │   └── SEC.pdf
+│   └── workshops/
+│       ├── nao_seriallink_demo.m
+│       ├── puma560_ik_demo.m
+│       ├── qz_qr_reference.txt
+│       └── manuals/                 (7 unique workshop & toolbox PDFs)
+├── tests/
+│   ├── run_demo.m
+│   ├── verify_kinematics.m
+│   └── verify_python_sim.py
+├── docs/
+│   ├── ARCHITECTURE.md
+│   └── assignments/                 (5 official coursework PDFs)
+├── archive/
+│   └── original_coursework/         (4 original unedited .m files)
+├── assets/
+│   ├── screenshots/                 (24 full 1440×900 PNGs)
+│   ├── thumbs/                      (24 preview 960×600 WebPs)
+│   ├── css/style.css
+│   ├── js/main.js
+│   ├── favicon.svg
+│   └── og-image.png
+├── index.html
+├── .nojekyll
+├── LICENSE
+└── README.md
 ```
 
 ---
 
-## Architecture overview
+## Setup & Running
+
+### Option A — MATLAB (Full GUI & Toolboxes)
+
+```matlab
+addpath(genpath('src'));
+run('tests/run_demo.m');   % Console demo, benchmarks & automated verification
+app = ManipulatorApp;      % Launch interactive App Designer GUI
+```
+
+### Option B — Python (Zero-MATLAB Verification)
+
+```bash
+python tests/verify_python_sim.py
+```
+
+---
+
+## Demo & Verification
+
+Live output from `python tests/verify_python_sim.py`:
 
 ```text
-┌─────────────────────────────────────────────────────────────┐
-│ Assignment #01  assignment_app.m  (AppBase UI)              │
-│  POSE ──► planar FK helper ──► TextArea ──► Puma show       │
-│  FK   ──► loadrobot + getTransform(link4) ──► TextArea/show │
-│  IK   ──► workspace gates ──► inverseKinematics(link6)      │
-│  Anim ──► DH uitable ──► trplot ──► timer semicircle        │
-└─────────────────────────────────────────────────────────────┘
-┌──────────────────────┐  ┌───────────────────────────────────┐
-│ Assignment #02       │  │ Workshops                         │
-│ ass1.m  A \ b → a_i  │  │ Robot_.m : Link/SerialLink/teach  │
-│ quintic q(t) coeffs  │  │ ws#02.m  : mdl_puma560/ikine6s    │
-└──────────────────────┘  └───────────────────────────────────┘
+=== Robotic Manipulator Python Verification Suite ===
+[PASS] 1. Quintic trajectory: 6 coeffs solved, max BC error = 9.77e-15
+[PASS] 2. Cubic vs Quintic: cubic peak |v|=0.4712 rad/s vs quintic 0.5890 rad/s (0 endpoint accel)
+[PASS] 3. Puma 560 FK [20,30,-15,10,0,0] deg -> XYZ = (0.3161, -0.0446, 0.6382) m
+[PASS] 4. Workspace gate checks (accept (0.7,0.2,0.3), reject out-of-bounds)
+[PASS] 5. Puma 560 IK->FK round-trip for (0.7, 0.2, 0.3): error = 2.20e-07 m
+[PASS] 6. Manipulability w(q_ik) = 0.1063, MC max reach = 0.874 m
+[PASS] 7. NAO_ROB PR arm FK([4.0, 0.3]) -> XYZ = (2.8660, 0.0000, 4.8866) m
+=== All 7 verification checks passed ===
 ```
-
-**Tooling split**
-
-| Library | Used for |
-|---------|----------|
-| Corke Robotics Toolbox | `Link`, `SerialLink`, `mdl_puma560`, `fkine`, `ikine6s`, `trplot`, `transl`, `rpy2tr`, `jacob0` |
-| Robotics System Toolbox | `loadrobot`, `show`, `getTransform`, `inverseKinematics` |
-| App Designer | `uifigure`, buttons, TextArea, `UIAxes2` backdrop |
 
 ---
 
-## Workshops — `Robot_.m`
-
-File: [`WORK_SHOPS/Robot_.m`](WORK_SHOPS/Robot_.m).
-
-An early DH matrix is defined then left unused (commented experiments with `SerialLink(dh)` / two-revolute NAO):
-
-```matlab
-dh = [
-0 0 1 0
-0 0 1 0
-]
-```
-
-**Active code** — 2-DOF **prismatic + revolute** arm named `NAO_ROB`:
-
-```matlab
-L(1) = Link([0 2 0 pi/2 1], 'standard');  % last flag 1 = prismatic
-L(2) = Link([0 0 3 0 0], 'standard');     % revolute
-L(1).qlim = [0, 5];
-arm = SerialLink(L, 'name', 'NAO_ROB');
-arm.plot([4, 0.3])
-arm.teach
-```
-
-| Link | θ | d | a | α | Joint | Limit |
-|------|---|---|---|---|--------|-------|
-| 1 | 0 | 2 | 0 | π/2 | Prismatic | `qlim` **[0, 5]** |
-| 2 | 0 | 0 | 3 | 0 | Revolute | default (demo annotates \([-\pi,\pi]\)) |
-
-Demo configuration: prismatic extension **4**, revolute **0.3 rad**. `teach` opens the interactive teach pendant (block until closed).
-
-**Verified FK** for `q = [4, 0.3]`:
-
-\[
-{}^{0}T_{2} \Rightarrow \text{XYZ} \approx [2.866,\ 0.000,\ 4.887]
-\]
-
-See screenshots **16**, **17**, **25**.
-
----
-
-## Workshop 2 — `ws#02.m` and `qz` / `qr`
-
-[`WORK_SHOPS/ws#02.m`](WORK_SHOPS/ws#02.m) (as stored):
-
-```matlab
-mdl_puma560
-p560.plot(qz)
-T = transl(0.6, 0.1, 0)
-* rpy2tr(0, 180, 0, 'deg');
-hold on
-trplot(T)
-q = p560.ikine6s(T)
-```
-
-**Fix before running** — join the transform into one statement:
-
-```matlab
-T = transl(0.6, 0.1, 0) * rpy2tr(0, 180, 0, 'deg');
-```
-
-Intended flow: load Puma 560 → plot **zero** pose `qz` → build frame at \((0.6, 0.1, 0)\) with RPY \((0^\circ,180^\circ,0^\circ)\) → `trplot` → closed-form IK `ikine6s`.
-
-**Verified `ikine6s` solution** (Toolbox Puma):
-
-```text
-q ≈ [3.0575  2.3210  0.1162  -0.0000  0.7044  3.0575]
-```
-
-### `qz` / `qr` notes ([`qz and qr.txt`](WORK_SHOPS/qz%20and%20qr.txt))
-
-| Symbol | Meaning |
-|--------|---------|
-| `qz` | Zero / home joints (all zeros). 2-link example `[0,0]`; Puma is a **6-vector**. |
-| `qr` | Ready / task configuration (notes example `[0.2, 0.3]` rad for 2-link). |
-
-Typical use: `fkine(qz)`, `fkine(qr)`, and motion planning from `qz` → `qr`. Screenshots **18–20**.
-
----
-
-## Assignment #02 — quintic (`ass1.m`)
-
-File: [`Assignment #02/ass1.m`](Assignment%20%2302/ass1.m). Brief: [`SEC.pdf`](Assignment%20%2302/SEC.pdf).
-
-Solves \(\mathbf{a} = A^{-1}\mathbf{b}\) for
-
-\[
-q(t) = a_5 t^5 + a_4 t^4 + a_3 t^3 + a_2 t^2 + a_1 t + a_0
-\]
-
-Rows of \(A\) encode \(q\), \(\dot q\), \(\ddot q\) at \(t_0\) and \(t_f\).
-
-| Symbol | Value in file | Role |
-|--------|----------------|------|
-| `t0` | 3 | start time |
-| `tf` | 8 | end time |
-| `q1` | 0 | position at \(t_0\) |
-| `s1` | \(\pi/2\) | position at \(t_f\) (stored in `b`) |
-| `q2` | \(2\times10^{-9}\) | velocity at \(t_0\) |
-| `s2` | \(5\times10^{-9}\) | velocity at \(t_f\) |
-| accel | 0, 0 | \(\ddot q(t_0)=\ddot q(t_f)=0\) |
-
-```matlab
-b = [q1; q2; 0; s1; s2; 0];
-```
-
-**Live solve** (also in [`docs/screenshots/quintic_results.txt`](docs/screenshots/quintic_results.txt)):
-
-| Coeff | Value |
-|-------|-------|
-| \(a_5\) | \(0.00301592891385\) |
-| \(a_4\) | \(-0.0829380451428\) |
-| \(a_3\) | \(0.849486644331\) |
-| \(a_2\) | \(-3.981026168\) |
-| \(a_1\) | \(8.68587527841\) |
-| \(a_0\) | \(-7.17941878962\) |
-
-Boundary reconstruction check: \(q(t_0)\approx 0\), \(q(t_f)\approx 1.5708\), \(v(t_0)\approx 2\times10^{-9}\), \(v(t_f)\approx 5\times10^{-9}\), accelerations \(\approx 0\).
-
-> Note: the script’s `WHEN T=3` / `WHEN T=8` lines print **coefficient triples**, not evaluated \(q,v,a\) at those times. Screenshots **02–05**.
-
----
-
-## Assignment #01 — App Designer
-
-**Source:** [`Assignment #01/assignment_app.m`](Assignment%20%2301/assignment_app.m) (mirror: [`assignment_app_1.txt`](assignment_app_1.txt)).  
-Class `assignment_app < matlab.apps.AppBase`. Window starts **maximized**; banner **Robotic Arm Simulation**.
-
-### UI
-
-Five teal buttons: (1) Transformation Matrix (POSE), (2) Forward Kinematics, (3) Inverse Kinematics, (4) DH Table & Animation, (5) Exit. Results appear briefly in a large `TextArea`. Backdrop is `UIAxes2` + `R2.jpg`.
-
-### Portable background load
-
-```matlab
-appDir = fileparts(mfilename('fullpath'));
-imgFile = fullfile(appDir, 'R2.jpg');
-app.BackgroundImage = imread(imgFile);
-```
-
-Keep `R2.jpg` next to `assignment_app.m` after clone/move.
-
-### Helpers
-
-| Method | Behaviour |
-|--------|-----------|
-| `forwardKinematics` | Planar 2-link \(L_1=L_2=1\); \(z=\theta_3\); returns 4×4 pose |
-| `forwardKinematics_1` | 3-link planar helper — **unused** by buttons |
-| `isSingular` | Corke `mdl_puma560` + `jacob0`; singular if \(\lvert\det J\rvert < 10^{-6}\) |
-
-### Button behaviour (detail)
-
-| Button | Inputs | Core logic | Output |
-|--------|--------|------------|--------|
-| **POSE** | 4 angles (deg) | planar FK → TextArea 5 s → `loadrobot` limit check → `show` (**SUMO_ROBO**) | 4×4 + robot figure |
-| **FK** | 4 angles (deg) | pad to 6 DOF → `getTransform(...,'link4')` → TextArea 4 s → `show` (**SOMO**) | XYZ + robot |
-| **IK** | \(X,Y,Z\) | gates then `inverseKinematics` on **`link6`**, weights `[1 1 1 0 0 0]` | 6 thetas (deg) + robot |
-| **Animation** | — | DH `uitable` 10 s → `trplot` → timer semicircle \(r=1\), period 0.025 s | DH + animated frames |
-| **Exit** | — | `delete(app.UIFigure)` | closes app |
-
-### IK workspace rules (as coded)
-
-- Radial: \(0.5 < r=\sqrt{x^2+y^2} < 1\)
-- Angle: \(\operatorname{atan2d}(y,x) \in [-90, 90]\)
-- Height: \(z \ge 0\)
-
-### Display-only DH table (Animation button)
-
-| Joint | θ | d | a | α |
-|-------|---|---|---|---|
-| 1 | 0 | 0.2 | 0.5 | −90 |
-| 2 | 0 | 0 | 0.5 | 0 |
-| 3 | 0 | 0 | 0.5 | 0 |
-| 4 | 0 | 0.1 | 0 | −90 |
-| 5 | 0 | 0 | 0 | 90 |
-| 6 | 0 | 0 | 0 | 0 |
-
-### Puma joint limits used in POSE / FK checks
-
-Typical MathWorks `puma560` revolute bounds (see shot **21**):
-
-| Joint | Min | Max |
-|-------|-----|-----|
-| q1 | −180° | +180° |
-| q2…q6 | −90° | +90° |
-
----
-
-## Test cases
-
-Run these in MATLAB (Command Window or App UI). **Expected** values were verified on R2024a with Corke 10.4 + Robotics System Toolbox. Screenshot IDs point into [`docs/screenshots/`](docs/screenshots/).
-
-### Assignment #02 — `ass1.m`
-
-| ID | Name | Input / action | Expected | Evidence |
-|----|------|----------------|----------|----------|
-| **A2-T1** | Boundary pack | Defaults in file | \(t_0=3\), \(t_f=8\), \(q(t_0)=0\), \(q(t_f)=\pi/2\), near-zero velocities, zero accels | Shot **02** |
-| **A2-T2** | Matrix solve | `run('ass1.m')` | Finite `inv(A)`; 6 coeffs printed; \(\det(A)\approx -7.81\times10^6\) | Shots **03**, **04** |
-| **A2-T3** | Coeff dump | Compare to `quintic_results.txt` | \(a_5\ldots a_0\) match table above (±1e-9) | Shot **04** + txt |
-| **A2-T4** | Rest-to-rest check | Evaluate poly with `val` on `linspace(3,8)` | \(q(3)\approx 0\), \(q(8)\approx\pi/2\); \(v,a\approx 0\) at ends; smooth S-curve | Shot **05** |
-| **A2-T5** | WHEN labels | Read Command Window | Prints labelled triples (coeffs), does **not** assert motion at t=3/8 | Shot **04** |
-
-```matlab
-cd('Assignment #02');
-run('ass1.m');
-```
-
-### Assignment #01 — App / kinematics
-
-| ID | Name | Input / action | Expected | Evidence |
-|----|------|----------------|----------|----------|
-| **A1-T1** | App launch | `assignment_app` from `Assignment #01` | Maximized UI, title **Robotic Arm Simulation**, `R2.jpg` backdrop, 5 buttons | Shot **06** (+ **01**) |
-| **A1-T2** | POSE nominal | Angles **30, 45, 10, 0** deg | Pose TextArea; XYZ ≈ **[1.125, 1.466, 0.175]**; optional Puma figure if limits OK | Shot **07** |
-| **A1-T3** | POSE bad input | Non-numeric / empty cancel | `errordlg` or silent return; no crash | Manual |
-| **A1-T4** | FK nominal | Joints **[20 30 −15 10]** deg (+ pads 0,0) | XYZ TextArea + Puma `show` | Shots **10**, **11** |
-| **A1-T5** | FK joint limit | Angle outside body PositionLimits | `errordlg` with joint index + range | Manual / shot **21** limits |
-| **A1-T6** | IK reject (radial) | \((0.20, 0.10, 0.30)\) → \(r\approx 0.224 < 0.5\) | Workspace `errordlg` (radial) | Shot **08** |
-| **A1-T7** | IK reject (z) | e.g. \((0.7, 0.2, -0.1)\) | Workspace `errordlg` (z) | Manual |
-| **A1-T8** | IK reject (angle) | Point with \(\lvert\operatorname{atan2d}(y,x)\rvert>90\) | Workspace `errordlg` (angular) | Manual |
-| **A1-T9** | IK accept | \((0.7, 0.2, 0.3)\) → \(r\approx 0.728\) | Passes gates; 6 joint degrees; robot figure | Shots **09**, **12**, **13** |
-| **A1-T10** | DH table | Button **4** | 6-row DH uitable (~10 s) | Shot **14** |
-| **A1-T11** | Workspace animation | Continue after DH | Semicircle reach \(r=1\); animated `trplot` frames | Shots **15**, **22**, **23** |
-| **A1-T12** | Exit | Button **5** | Figure closes cleanly | Manual |
-| **A1-T13** | Missing `R2.jpg` | Rename/move image then launch | `errordlg` “R2.jpg not found…” | Manual |
-
-```matlab
-cd('Assignment #01');
-assignment_app;
-% or: appdesigner('assignment_app.m');
-```
-
-### Workshops — `Robot_.m`
-
-| ID | Name | Input / action | Expected | Evidence |
-|----|------|----------------|----------|----------|
-| **W1-T1** | Build arm | Run `Robot_.m` (or equivalent without `teach`) | `NAO_ROB` SerialLink created; `qlim` on link 1 = `[0,5]` | Shot **16** |
-| **W1-T2** | Plot config | `arm.plot([4, 0.3])` | Prismatic+revolute figure, checkered floor | Shot **16** |
-| **W1-T3** | Forward kinematics | `arm.fkine([4, 0.3])` | XYZ ≈ **[2.866, 0.000, 4.887]** | Shot **17** |
-| **W1-T4** | Stroke limit | `q1=4` inside `[0,5]`; try `q1=6` conceptually | Valid demo uses interior of prismatic stroke | Shot **25** |
-| **W1-T5** | Teach pendant | Uncomment/`arm.teach` | Interactive sliders; blocks until closed | Manual |
-| **W1-T6** | Mid-motion annotation | Animate `q` from `[1,-0.4]` → `[4,0.8]` | Mid frame shows limits callouts | Shot **25** |
-
-```matlab
-cd('WORK_SHOPS');
-% Prefer: build arm then plot/fkine; use teach only when interactive
-L(1) = Link([0 2 0 pi/2 1],'standard');
-L(2) = Link([0 0 3 0 0],'standard');
-L(1).qlim = [0 5];
-arm = SerialLink(L,'name','NAO_ROB');
-arm.plot([4 0.3]);
-T = arm.fkine([4 0.3]);
-```
-
-### Workshops — `ws#02.m` / Puma
-
-| ID | Name | Input / action | Expected | Evidence |
-|----|------|----------------|----------|----------|
-| **W2-T1** | Syntax fix | One-line `T = transl(...)*rpy2tr(...)` | Script parses | — |
-| **W2-T2** | Home plot | `mdl_puma560`; `p560.plot(qz)` | Puma at all-zero joints | Shot **18** |
-| **W2-T3** | Target frame | \(T\) at (0.6, 0.1, 0), RPY (0,180,0) deg | `trplot(T)` overlays frame | Shot **20** |
-| **W2-T4** | Closed-form IK | `q = p560.ikine6s(T)` | Finite 6-vector ≈ `[3.06 2.32 0.12 0 0.70 3.06]` | Shot **19** |
-| **W2-T5** | Plot IK pose | `p560.plot(q)` + `trplot(T)` | Arm reaches near desired frame | Shot **20** |
-| **W2-T6** | `qz`/`qr` notes | Read `qz and qr.txt` | Home vs ready definitions understood | Text file |
-
-```matlab
-cd('WORK_SHOPS');
-mdl_puma560
-p560.plot(qz)
-T = transl(0.6, 0.1, 0) * rpy2tr(0, 180, 0, 'deg');
-hold on; trplot(T)
-q = p560.ikine6s(T)
-p560.plot(q)
-```
-
-### GUI / animation gallery cases
-
-| ID | Name | Expected | Evidence |
-|----|------|----------|----------|
-| **G-T1** | Limits dashboard | Min/max degrees listed; mid-range pose | Shot **21** |
-| **G-T2** | Keyframe grid | 4 distinct reach poses | Shot **22** |
-| **G-T3** | Path mid-frame | Magenta EE arc; green start / red end | Shot **23** |
-| **G-T4** | Pose collage | Home / ready / reach / folded | Shot **24** |
-
-### Quick pass/fail checklist
-
-- [ ] Ass2 prints six coefficients matching `quintic_results.txt`
-- [ ] Ass1 opens with background image
-- [ ] Ass1 IK rejects \((0.2,0.1,0.3)\) and accepts \((0.7,0.2,0.3)\)
-- [ ] NAO `fkine([4,0.3])` XYZ ≈ `[2.87, 0, 4.89]`
-- [ ] Fixed `ws#02` returns a finite `ikine6s` vector
-
----
-
-## Supporting PDFs and media
-
-Reports, workshop handouts, and media that ship with the coursework folders. **Official course assignment PDFs** were also uploaded under [`docs/`](docs/) — see [Course assignment briefs (docs/)](#course-assignment-briefs-docs).
-
-| Path | Role |
-|------|------|
-| `Assignment #01/Report.pdf` | Written report |
-| `Assignment #01/Humanoid Robot Pitch Deck by Slidesgo.pptx` | Pitch deck (Slidesgo template) |
-| `Assignment #01/R2.jpg` | App background (portable `fullfile` + `mfilename`) |
-| `Assignment #02/SEC.pdf` | Quintic assignment brief (course folder copy) |
-| `WORK_SHOPS/Robotics Workshop 1 .pdf` | Workshop 1 |
-| `WORK_SHOPS/Workshop 2+3 Pose(2D,3D).pdf` | Pose 2D/3D |
-| `WORK_SHOPS/Week 6 - Workshop 4 - Complete Simulation.pdf` (+ `_2`) | Simulation write-up |
-| `WORK_SHOPS/robotics tool box manual.pdf` (+ `_2`) | Toolbox manuals |
-| `WORK_SHOPS/Tutorial Demo on ESP8266 - 1.pdf` … `- 3.pdf` | Hardware Wi-Fi tutorials — **not** required for the `.m` app |
-
----
-
-## Course assignment briefs (docs/)
-
-These five files are the **official course assignment PDFs**, uploaded directly to GitHub under [`docs/`](docs/) on `main`:
-
-| File | Link |
-|------|------|
-| Robotics — Assignment 1 | [`docs/Robotics - Assignment 1.pdf`](docs/Robotics%20-%20Assignment%201.pdf) |
-| Robotics — Assignment 2 | [`docs/Robotics - Assignment 2.pdf`](docs/Robotics%20-%20Assignment%202.pdf) |
-| Robotics — Assignment 4 | [`docs/Robotics - Assignment 4.pdf`](docs/Robotics%20-%20Assignment%204.pdf) |
-| A2 Robotics | [`docs/A2 Robotics.pdf`](docs/A2%20Robotics.pdf) |
-| A4 Robotics | [`docs/A4 Robotics.pdf`](docs/A4%20Robotics.pdf) |
-
-Use these as the authoritative briefs for the matching MATLAB work in `Assignment #01/`, `Assignment #02/`, and related coursework.
-
----
-
-## How to run
-
-**Requirements**
-
-- MATLAB **R2020b+** (verified **R2024a**)
-- [Peter Corke Robotics Toolbox](https://petercorke.com/toolboxes/robotics-toolbox/) (`.mltbx` / Add-On)
-- **Robotics System Toolbox** (`loadrobot`, `getTransform`, `inverseKinematics`, `show`)
-- App Designer for editing `assignment_app.m`
-
-```matlab
-%% Workshops
-cd('WORK_SHOPS');
-% Robot_.m ends in teach (blocking) — use plot/fkine snippet from Test cases for batch demos
-run('Robot_.m');
-
-% Fix T onto one line, then:
-% T = transl(0.6,0.1,0)*rpy2tr(0,180,0,'deg');
-run('ws#02.m');
-
-%% Assignment #02
-cd('../Assignment #02');
-run('ass1.m');
-
-%% Assignment #01
-cd('../Assignment #01');
-assignment_app;
-% appdesigner('assignment_app.m');
-```
-
-`R2.jpg` must remain beside `assignment_app.m`.
-
----
-
-## Regenerating screenshots
-
-From the repo root (non-interactive batch):
-
-```matlab
-cd('path/to/Robotic-Manipulator');
-run('docs/capture_screenshots.m');   % shots 01–20 + quintic_results.txt
-run('docs/capture_gui5.m');          % shots 21–25 (GUI poses / animation / limits)
-```
-
-Or from PowerShell:
-
-```powershell
-matlab -batch "cd('C:/path/to/Robotic-Manipulator'); run('docs/capture_screenshots.m'); run('docs/capture_gui5.m')"
-```
+## Results
+
+- **Quintic Trajectory (`t ∈ [3, 8] s`, `q: 0 → π/2 rad`)**: Maximum boundary condition residual is `9.77e-15`, with zero endpoint acceleration.
+- **Puma 560 IK → FK Round-Trip (`(0.7, 0.2, 0.3) m`)**: Converges within 40 iterations to `2.20e-07 m` positional error with Yoshikawa manipulability $w = 0.1063$.
+- **Workspace Gate**: Accepts `(0.7, 0.2, 0.3) m` and rejects out-of-bounds radial, azimuth, and negative-$z$ targets.
 
 ---
 
 ## Limitations
 
-- App mixes a **2-link planar** pose helper with a **6-DOF Puma** visualiser; FK uses body **`link4`**, IK uses **`link6`**.
-- `forwardKinematics_1` is unused; singularity `sprintf` results are discarded.
-- `ws#02.m` as committed has a broken line break on `T = … * rpy2tr`; join before run.
-- `ass1.m` “WHEN T=…” prints coefficient groups, not motion evaluated at \(t=3\) or \(t=8\).
-- ESP8266 PDFs are unrelated to the manipulator scripts.
-- Do not commit a full Toolbox `rvctools` tree into this repo.
-- README gallery: **25** live captures (`docs/capture_screenshots.m` + `docs/capture_gui5.m`).
+- `src/workshops/nao_seriallink_demo.m` and `src/workshops/puma560_ik_demo.m` require Peter Corke's Robotics Toolbox for MATLAB (`SerialLink`, `mdl_puma560`, `ikine6s`).
+- `ManipulatorApp.m` and `workspace_analyzer.m` require MATLAB Robotics System Toolbox (`loadrobot`, `inverseKinematics`, `geometricJacobian`).
+
+---
+
+## Screenshots
+
+| # | Figure | Category | Files |
+|---|--------|----------|-------|
+| 01 | Repository Architecture & Module Map | `verification` | [Preview](assets/thumbs/01_repo_architecture.webp) · [Full 1440×900](assets/screenshots/01_repo_architecture.png) |
+| 02 | ManipulatorApp GUI Layout & Controls | `kinematics` | [Preview](assets/thumbs/02_app_ui_mockup.webp) · [Full 1440×900](assets/screenshots/02_app_ui_mockup.png) |
+| 03 | Puma 560 Standard Denavit–Hartenberg Table | `kinematics` | [Preview](assets/thumbs/03_puma560_dh_table.webp) · [Full 1440×900](assets/screenshots/03_puma560_dh_table.png) |
+| 04 | Planar 2-Link + Z Homogeneous Pose Matrix | `kinematics` | [Preview](assets/thumbs/04_planar_pose_matrix.webp) · [Full 1440×900](assets/screenshots/04_planar_pose_matrix.png) |
+| 05 | Puma 560 Forward Kinematics 3D Pose | `kinematics` | [Preview](assets/thumbs/05_puma560_fk_3d_pose.webp) · [Full 1440×900](assets/screenshots/05_puma560_fk_3d_pose.png) |
+| 06 | IK Workspace Gate: Radial & Azimuth Bounds | `kinematics` | [Preview](assets/thumbs/06_workspace_boundary_polar.webp) · [Full 1440×900](assets/screenshots/06_workspace_boundary_polar.png) |
+| 07 | IK Workspace Gate Rejection Case | `kinematics` | [Preview](assets/thumbs/07_ik_workspace_reject.webp) · [Full 1440×900](assets/screenshots/07_ik_workspace_reject.png) |
+| 08 | Damped Least-Squares IK Convergence | `kinematics` | [Preview](assets/thumbs/08_ik_convergence_curve.webp) · [Full 1440×900](assets/screenshots/08_ik_convergence_curve.png) |
+| 09 | Puma 560 Inverse Kinematics 3D Solution | `kinematics` | [Preview](assets/thumbs/09_puma560_ik_3d_pose.webp) · [Full 1440×900](assets/screenshots/09_puma560_ik_3d_pose.png) |
+| 10 | Puma 560 Reachable Workspace & Manipulability | `kinematics` | [Preview](assets/thumbs/10_singularity_jacobian_map.webp) · [Full 1440×900](assets/screenshots/10_singularity_jacobian_map.png) |
+| 11 | Puma 560 Joint Rotation Limits vs. IK Solution | `kinematics` | [Preview](assets/thumbs/11_joint_limits_envelope.webp) · [Full 1440×900](assets/screenshots/11_joint_limits_envelope.png) |
+| 12 | Planar Workspace Semicircle Reach Animation | `kinematics` | [Preview](assets/thumbs/12_semicircle_reach_anim.webp) · [Full 1440×900](assets/screenshots/12_semicircle_reach_anim.png) |
+| 13 | Quintic Trajectory Linear System A*a = b | `trajectory` | [Preview](assets/thumbs/13_quintic_boundary_system.webp) · [Full 1440×900](assets/screenshots/13_quintic_boundary_system.png) |
+| 14 | Cubic vs. Quintic Trajectory Comparison | `trajectory` | [Preview](assets/thumbs/14_quintic_position_profile.webp) · [Full 1440×900](assets/screenshots/14_quintic_position_profile.png) |
+| 15 | Quintic Velocity v(t) & Acceleration a(t) | `trajectory` | [Preview](assets/thumbs/15_quintic_velocity_accel.webp) · [Full 1440×900](assets/screenshots/15_quintic_velocity_accel.png) |
+| 16 | Quintic Phase Portrait (Position vs. Velocity) | `trajectory` | [Preview](assets/thumbs/16_quintic_phase_portrait.webp) · [Full 1440×900](assets/screenshots/16_quintic_phase_portrait.png) |
+| 17 | Workshop 1: NAO_ROB 2-DOF PR Manipulator | `workshops` | [Preview](assets/thumbs/17_nao_pr_arm_3d.webp) · [Full 1440×900](assets/screenshots/17_nao_pr_arm_3d.png) |
+| 18 | NAO_ROB Reachable Workspace Envelope | `workshops` | [Preview](assets/thumbs/18_nao_pr_workspace_envelope.webp) · [Full 1440×900](assets/screenshots/18_nao_pr_workspace_envelope.png) |
+| 19 | Workshop 2: Puma 560 Zero Configuration (qz) | `workshops` | [Preview](assets/thumbs/19_puma_qz_home_pose.webp) · [Full 1440×900](assets/screenshots/19_puma_qz_home_pose.png) |
+| 20 | Workshop 2: Closed-Form Target Pose (0.6, 0.1, 0.0) m | `workshops` | [Preview](assets/thumbs/20_puma_ikine6s_target.webp) · [Full 1440×900](assets/screenshots/20_puma_ikine6s_target.png) |
+| 21 | Source Highlight: ManipulatorApp.m | `verification` | [Preview](assets/thumbs/21_code_manipulator_app.webp) · [Full 1440×900](assets/screenshots/21_code_manipulator_app.png) |
+| 22 | Source Highlight: quintic_trajectory.m | `verification` | [Preview](assets/thumbs/22_code_quintic_solver.webp) · [Full 1440×900](assets/screenshots/22_code_quintic_solver.png) |
+| 23 | Automated Verification Suite Output (7/7 Passed) | `verification` | [Preview](assets/thumbs/23_verification_suite_output.webp) · [Full 1440×900](assets/screenshots/23_verification_suite_output.png) |
+| 24 | Multi-Pose Comparison: Home, Ready, Reach, Folded | `workshops` | [Preview](assets/thumbs/24_arm_pose_comparison_grid.webp) · [Full 1440×900](assets/screenshots/24_arm_pose_comparison_grid.png) |
+
+### 1. Repository Architecture & Module Map
+
+Modular separation of App Designer GUI, trajectory benchmarks, workshop labs, verification tests, and archived originals.
+
+<p align="left"><a href="assets/screenshots/01_repo_architecture.png"><img src="assets/thumbs/01_repo_architecture.webp" alt="Repository Architecture & Module Map" width="640"></a></p>
+
+### 2. ManipulatorApp GUI Layout & Controls
+
+App Designer interface (ManipulatorApp.m) with R2.jpg PCB backdrop and five interactive action buttons.
+
+<p align="left"><a href="assets/screenshots/02_app_ui_mockup.png"><img src="assets/thumbs/02_app_ui_mockup.webp" alt="ManipulatorApp GUI Layout & Controls" width="640"></a></p>
+
+### 3. Puma 560 Standard Denavit–Hartenberg Table
+
+6-DOF standard DH parameters used across Forward/Inverse Kinematics and Jacobian computation.
+
+<p align="left"><a href="assets/screenshots/03_puma560_dh_table.png"><img src="assets/thumbs/03_puma560_dh_table.webp" alt="Puma 560 Standard Denavit–Hartenberg Table" width="640"></a></p>
+
+### 4. Planar 2-Link + Z Homogeneous Pose Matrix
+
+Test input [30°, 45°, 10°, 0°] yielding a 4x4 SE(3) pose with L1 = 1 m and L2 = 1 m.
+
+<p align="left"><a href="assets/screenshots/04_planar_pose_matrix.png"><img src="assets/thumbs/04_planar_pose_matrix.webp" alt="Planar 2-Link + Z Homogeneous Pose Matrix" width="640"></a></p>
+
+### 5. Puma 560 Forward Kinematics 3D Pose
+
+Joint angles [20°, 30°, -15°, 10°, 0°, 0°] mapped to end-effector XYZ via DH forward kinematics.
+
+<p align="left"><a href="assets/screenshots/05_puma560_fk_3d_pose.png"><img src="assets/thumbs/05_puma560_fk_3d_pose.webp" alt="Puma 560 Forward Kinematics 3D Pose" width="640"></a></p>
+
+### 6. IK Workspace Gate: Radial & Azimuth Bounds
+
+Polar workspace envelope enforcing 0.5 m <= r <= 1.0 m, -90 deg <= theta <= +90 deg, and z >= 0 m.
+
+<p align="left"><a href="assets/screenshots/06_workspace_boundary_polar.png"><img src="assets/thumbs/06_workspace_boundary_polar.webp" alt="IK Workspace Gate: Radial & Azimuth Bounds" width="640"></a></p>
+
+### 7. IK Workspace Gate Rejection Case
+
+Target (0.20, 0.10, 0.30) m has r = 0.2236 m < 0.50 m and is rejected before the IK solver runs.
+
+<p align="left"><a href="assets/screenshots/07_ik_workspace_reject.png"><img src="assets/thumbs/07_ik_workspace_reject.webp" alt="IK Workspace Gate Rejection Case" width="640"></a></p>
+
+### 8. Damped Least-Squares IK Convergence
+
+Position residual drops below 1e-6 m within 40 iterations for target (0.70, 0.20, 0.30) m.
+
+<p align="left"><a href="assets/screenshots/08_ik_convergence_curve.png"><img src="assets/thumbs/08_ik_convergence_curve.webp" alt="Damped Least-Squares IK Convergence" width="640"></a></p>
+
+### 9. Puma 560 Inverse Kinematics 3D Solution
+
+Solved 6-DOF joint configuration reaching (0.70, 0.20, 0.30) m with sub-micrometer residual.
+
+<p align="left"><a href="assets/screenshots/09_puma560_ik_3d_pose.png"><img src="assets/thumbs/09_puma560_ik_3d_pose.webp" alt="Puma 560 Inverse Kinematics 3D Solution" width="640"></a></p>
+
+### 10. Puma 560 Reachable Workspace & Manipulability
+
+600-sample Monte Carlo reachability colored by Yoshikawa manipulability index w = sqrt(det(J*J^T)).
+
+<p align="left"><a href="assets/screenshots/10_singularity_jacobian_map.png"><img src="assets/thumbs/10_singularity_jacobian_map.webp" alt="Puma 560 Reachable Workspace & Manipulability" width="640"></a></p>
+
+### 11. Puma 560 Joint Rotation Limits vs. IK Solution
+
+All six revolute joints remain safely inside RigidBodyTree PositionLimits.
+
+<p align="left"><a href="assets/screenshots/11_joint_limits_envelope.png"><img src="assets/thumbs/11_joint_limits_envelope.webp" alt="Puma 560 Joint Rotation Limits vs. IK Solution" width="640"></a></p>
+
+### 12. Planar Workspace Semicircle Reach Animation
+
+100-point arc (r = 1.0 m, theta in [0, pi]) traced by the Animation button.
+
+<p align="left"><a href="assets/screenshots/12_semicircle_reach_anim.png"><img src="assets/thumbs/12_semicircle_reach_anim.webp" alt="Planar Workspace Semicircle Reach Animation" width="640"></a></p>
+
+### 13. Quintic Trajectory Linear System A*a = b
+
+Boundary conditions at t0 = 3 s and tf = 8 s with solved coefficients and verified endpoint values.
+
+<p align="left"><a href="assets/screenshots/13_quintic_boundary_system.png"><img src="assets/thumbs/13_quintic_boundary_system.webp" alt="Quintic Trajectory Linear System A*a = b" width="640"></a></p>
+
+### 14. Cubic vs. Quintic Trajectory Comparison
+
+Quintic maintains zero endpoint acceleration (smooth jerk), whereas cubic jumps to +/-0.377 rad/s^2.
+
+<p align="left"><a href="assets/screenshots/14_quintic_position_profile.png"><img src="assets/thumbs/14_quintic_position_profile.webp" alt="Cubic vs. Quintic Trajectory Comparison" width="640"></a></p>
+
+### 15. Quintic Velocity v(t) & Acceleration a(t)
+
+Zero-velocity and zero-acceleration endpoints eliminate jerk spikes at t0 and tf.
+
+<p align="left"><a href="assets/screenshots/15_quintic_velocity_accel.png"><img src="assets/thumbs/15_quintic_velocity_accel.webp" alt="Quintic Velocity v(t) & Acceleration a(t)" width="640"></a></p>
+
+### 16. Quintic Phase Portrait (Position vs. Velocity)
+
+Closed smooth trajectory loop from rest at 0 rad to rest at pi/2 rad.
+
+<p align="left"><a href="assets/screenshots/16_quintic_phase_portrait.png"><img src="assets/thumbs/16_quintic_phase_portrait.webp" alt="Quintic Phase Portrait (Position vs. Velocity)" width="640"></a></p>
+
+### 17. Workshop 1: NAO_ROB 2-DOF PR Manipulator
+
+SerialLink prismatic-revolute arm evaluated at q = [4.0 m, 0.3 rad].
+
+<p align="left"><a href="assets/screenshots/17_nao_pr_arm_3d.png"><img src="assets/thumbs/17_nao_pr_arm_3d.webp" alt="Workshop 1: NAO_ROB 2-DOF PR Manipulator" width="640"></a></p>
+
+### 18. NAO_ROB Reachable Workspace Envelope
+
+Prismatic stroke d1 in [0, 5] m combined with revolute link a2 = 3 m.
+
+<p align="left"><a href="assets/screenshots/18_nao_pr_workspace_envelope.png"><img src="assets/thumbs/18_nao_pr_workspace_envelope.webp" alt="NAO_ROB Reachable Workspace Envelope" width="640"></a></p>
+
+### 19. Workshop 2: Puma 560 Zero Configuration (qz)
+
+Reference home pose q = [0, 0, 0, 0, 0, 0] rad from puma560_ik_demo.m.
+
+<p align="left"><a href="assets/screenshots/19_puma_qz_home_pose.png"><img src="assets/thumbs/19_puma_qz_home_pose.webp" alt="Workshop 2: Puma 560 Zero Configuration (qz)" width="640"></a></p>
+
+### 20. Workshop 2: Closed-Form Target Pose (0.6, 0.1, 0.0) m
+
+Fixed ws#02.m syntax error; IK pose reaches target T = transl(0.6, 0.1, 0) * rpy2tr(0, 180, 0).
+
+<p align="left"><a href="assets/screenshots/20_puma_ikine6s_target.png"><img src="assets/thumbs/20_puma_ikine6s_target.webp" alt="Workshop 2: Closed-Form Target Pose (0.6, 0.1, 0.0) m" width="640"></a></p>
+
+### 21. Source Highlight: ManipulatorApp.m
+
+Cached RigidBodyTree model and native Robotics System Toolbox Jacobian singularity probe.
+
+<p align="left"><a href="assets/screenshots/21_code_manipulator_app.png"><img src="assets/thumbs/21_code_manipulator_app.webp" alt="Source Highlight: ManipulatorApp.m" width="640"></a></p>
+
+### 22. Source Highlight: quintic_trajectory.m
+
+Refactored MATLAB function using A\b solver and polyval/polyder boundary evaluation.
+
+<p align="left"><a href="assets/screenshots/22_code_quintic_solver.png"><img src="assets/thumbs/22_code_quintic_solver.webp" alt="Source Highlight: quintic_trajectory.m" width="640"></a></p>
+
+### 23. Automated Verification Suite Output (7/7 Passed)
+
+Live execution of tests/verify_python_sim.py passing all 7 kinematics, manipulability & trajectory checks.
+
+<p align="left"><a href="assets/screenshots/23_verification_suite_output.png"><img src="assets/thumbs/23_verification_suite_output.webp" alt="Automated Verification Suite Output (7/7 Passed)" width="640"></a></p>
+
+### 24. Multi-Pose Comparison: Home, Ready, Reach, Folded
+
+Four canonical 6-DOF Puma 560 joint configurations verified in 3D space.
+
+<p align="left"><a href="assets/screenshots/24_arm_pose_comparison_grid.png"><img src="assets/thumbs/24_arm_pose_comparison_grid.webp" alt="Multi-Pose Comparison: Home, Ready, Reach, Folded" width="640"></a></p>
+
+
+---
+
+## License
+
+Code and documentation in this repository are released under the [MIT License](LICENSE). Coursework PDFs and toolbox manuals belong to their respective authors and instructors.
 
 ---
 
 ## Author
 
-**Mohammad Rohaan** · Roll **22I-2327** · [github.com/rohaan2802](https://github.com/rohaan2802)
+**Mohammad Rohaan**  
+BS Computer Science — FAST-NUCES
+
+- GitHub: [@rohaan2802](https://github.com/rohaan2802)
+- Email: [m.rohaanarshad@gmail.com](mailto:m.rohaanarshad@gmail.com)

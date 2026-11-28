@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Robotic Manipulator — Kinematics &amp; Trajectory Studio | Mohammad Rohaan</title>
+<meta name="description" content="6-DOF Puma 560 kinematics, App Designer GUI, quintic & cubic trajectory planning, Yoshikawa manipulability, and 2-DOF PR workshop labs.">
+<meta name="author" content="Mohammad Rohaan">
+<meta name="theme-color" content="#f8fafc">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Robotic Manipulator — Kinematics &amp; Trajectory Studio">
+<meta property="og:description" content="6-DOF Puma 560 kinematics, quintic trajectory solver, workshop labs, and 24 verified figures.">
+<meta property="og:image" content="assets/og-image.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>(function(){try{var t=localStorage.getItem('rm-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#top"><span class="brand-logo" aria-hidden="true">6R</span><span>Robotic Manipulator</span></a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#links">Links</a></li>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#kinematics">Kinematics</a></li>
+      <li><a href="#trajectory">Trajectory</a></li>
+      <li><a href="#workshops">Workshops</a></li>
+      <li><a href="#breakdown">Structure</a></li>
+      <li><a href="#setup">Setup</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#gallery">Figures</a></li>
+      <li><a href="#author">Author</a></li>
+    </ul>
+    <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+      <svg class="menu-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      <svg class="close-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <button class="icon-btn theme-btn" id="theme-toggle" type="button" aria-label="Toggle theme">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero" id="top">
+    <div class="container">
+      <span class="eyebrow">MATLAB R2024a · Robotics System Toolbox · Python Verification</span>
+      <h1>Robotic Manipulator Kinematics &amp; Trajectory Studio</h1>
+      <p class="lead">6-DOF Puma 560 forward/inverse kinematics, App Designer GUI, Yoshikawa manipulability analysis, quintic vs. cubic trajectory benchmarks, and 2-DOF PR workshop labs.</p>
+      <div class="badges">
+        <a href="https://github.com/rohaan2802/Robotic-Manipulator" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/MATLAB-R2024a-0076A8?style=for-the-badge&logo=mathworks&logoColor=white" alt="MATLAB R2024a"></a>
+        <a href="tests/verify_python_sim.py"><img src="https://img.shields.io/badge/Python-3.14%20Verification-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python Verification"></a>
+        <a href="src/kinematics_app/ManipulatorApp.m"><img src="https://img.shields.io/badge/6--DOF-Puma%20560-0F766E?style=for-the-badge" alt="6-DOF Puma 560"></a>
+        <a href="src/workshops/nao_seriallink_demo.m"><img src="https://img.shields.io/badge/2--DOF-NAO__ROB%20PR-4338CA?style=for-the-badge" alt="2-DOF NAO_ROB"></a>
+        <a href="src/trajectory_planning/quintic_trajectory.m"><img src="https://img.shields.io/badge/Trajectory-Quintic%20%26%20Cubic-B45309?style=for-the-badge" alt="Quintic and Cubic"></a>
+        <a href="tests/verify_python_sim.py"><img src="https://img.shields.io/badge/Verification-7%2F7%20Passed-15803D?style=for-the-badge" alt="7/7 Passed"></a>
+        <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-CA8A04?style=for-the-badge" alt="License: MIT"></a>
+      </div>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/rohaan2802/Robotic-Manipulator" target="_blank" rel="noopener">View Repository</a>
+        <a class="btn btn-ghost" href="#gallery">Explore 24 Figures</a>
+        <a class="btn btn-ghost" href="README.md">Read Full README</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>6-DOF</b><span>Puma 560 Model</span></div>
+        <div class="stat"><b>7 / 7</b><span>Verified Checks</span></div>
+        <div class="stat"><b>9.77e-15</b><span>Quintic BC Error</span></div>
+        <div class="stat"><b>2.20e-07 m</b><span>IK Round-Trip Error</span></div>
+        <div class="stat"><b>0.1063</b><span>Manipulability w</span></div>
+        <div class="stat"><b>24</b><span>Visual Captures</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="links">
+    <div class="container">
+      <h2 class="reveal">Live Links</h2>
+      <p class="sub reveal">Direct links to the repository, GitHub Pages site, and primary application entry point.</p>
+      <div class="table-wrap reveal">
+        <table>
+          <thead><tr><th>What</th><th>Link</th></tr></thead>
+          <tbody>
+            <tr><td>Repository</td><td><a href="https://github.com/rohaan2802/Robotic-Manipulator" target="_blank" rel="noopener">https://github.com/<wbr>rohaan2802/<wbr>Robotic-Manipulator</a></td></tr>
+            <tr><td>Website (GitHub Pages)</td><td><a href="https://rohaan2802.github.io/Robotic-Manipulator/" target="_blank" rel="noopener">https://rohaan2802.github.io/<wbr>Robotic-Manipulator/<wbr></a></td></tr>
+            <tr><td>App Designer Entry Point</td><td><a href="https://github.com/rohaan2802/Robotic-Manipulator/blob/main/src/kinematics_app/ManipulatorApp.m" target="_blank" rel="noopener">https://github.com/<wbr>rohaan2802/<wbr>Robotic-Manipulator/<wbr>blob/<wbr>main/<wbr>src/<wbr>kinematics_app/<wbr>ManipulatorApp.m</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="overview">
+    <div class="container">
+      <h2 class="reveal">Overview</h2>
+      <p class="sub reveal">Original university robotics scripts were audited, debugged, refactored into modular MATLAB functions, and paired with an automated NumPy verification suite.</p>
+      <div class="grid">
+        <div class="card reveal"><span class="tag">Kinematics GUI</span><h3>ManipulatorApp.m</h3><p>Interactive App Designer studio for 4×4 planar pose, Puma 560 FK/IK, Jacobian singularity probing, joint limits, and semicircle reach animation.</p></div>
+        <div class="card reveal"><span class="tag">Workspace</span><h3>workspace_analyzer.m</h3><p>Monte Carlo joint-limit sampling computing reachable envelope and Yoshikawa manipulability index w = √det(JJᵀ).</p></div>
+        <div class="card reveal"><span class="tag">Trajectory</span><h3>Quintic &amp; Cubic</h3><p>Solves the 6×6 rest-to-rest boundary system over t ∈ [3, 8] s and benchmarks 5th-order vs. 3rd-order smoothness.</p></div>
+        <div class="card reveal"><span class="tag">Verification</span><h3>MATLAB &amp; Python Tests</h3><p>Automated checks for quintic/cubic BCs, DH transforms, workspace gates, manipulability, and IK→FK round-trip accuracy.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="kinematics">
+    <div class="container">
+      <h2 class="reveal">Kinematics &amp; DH Parameters</h2>
+      <p class="sub reveal">Standard Denavit–Hartenberg table for the 6-DOF Puma 560 manipulator, joint rotation limits, and workspace gate constraints.</p>
+      <div class="table-wrap wide reveal">
+        <table>
+          <thead><tr><th>Joint</th><th>Theta</th><th>Offset d (m)</th><th>Link a (m)</th><th>Twist alpha (deg)</th><th>Joint Limits</th><th>Role</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>θ₁</td><td>0.0000</td><td>0.0000</td><td>+90°</td><td>[−160°, +160°]</td><td>Waist</td></tr>
+            <tr><td>2</td><td>θ₂</td><td>0.0000</td><td>0.4318</td><td>0°</td><td>[−110°, +110°]</td><td>Shoulder</td></tr>
+            <tr><td>3</td><td>θ₃</td><td>0.15005</td><td>0.0203</td><td>−90°</td><td>[−135°, +135°]</td><td>Elbow</td></tr>
+            <tr><td>4</td><td>θ₄</td><td>0.4318</td><td>0.0000</td><td>+90°</td><td>[−266°, +266°]</td><td>Wrist Roll</td></tr>
+            <tr><td>5</td><td>θ₅</td><td>0.0000</td><td>0.0000</td><td>−90°</td><td>[−100°, +100°]</td><td>Wrist Pitch</td></tr>
+            <tr><td>6</td><td>θ₆</td><td>0.0000</td><td>0.0000</td><td>0°</td><td>[−266°, +266°]</td><td>Wrist Yaw</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid">
+        <div class="card reveal"><span class="tag">Workspace Gate</span><h3>Radial &amp; Azimuth Bounds</h3><p>Targets must satisfy 0.50 m ≤ r ≤ 1.00 m, −90° ≤ θ ≤ +90°, and z ≥ 0.00 m before IK solving.</p></div>
+        <div class="card reveal"><span class="tag">Singularity &amp; DLS IK</span><h3>Jacobian &amp; Manipulability</h3><p>Probes |det(J)| &lt; 10⁻⁶, computes Yoshikawa w = √det(JJᵀ) = 0.1063, and solves DLS IK with λ = 0.05 to 2.20e-07 m.</p></div>
+        <div class="card reveal"><span class="tag">Planar Pose Helper</span><h3>2-Link + Z SE(3)</h3><p>At [30°, 45°, 10°, 0°], computes X = 1.1248 m, Y = 1.4659 m, Z = 0.1745 m with det(R) = +1.0000.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="trajectory">
+    <div class="container">
+      <h2 class="reveal">Trajectory Planning &amp; Bug-Fix Audit</h2>
+      <p class="sub reveal">Rest-to-rest transition from q(3) = 0 to q(8) = π/2 rad comparing 3rd-order cubic and 5th-order quintic polynomials.</p>
+      <div class="table-wrap wide reveal">
+        <table>
+          <thead><tr><th>Metric</th><th>Cubic (3rd-Order)</th><th>Quintic (5th-Order)</th><th>Advantage</th></tr></thead>
+          <tbody>
+            <tr><td>Peak Velocity |v|</td><td>0.4712 rad/s</td><td>0.5890 rad/s</td><td>Smooth bell profile</td></tr>
+            <tr><td>Endpoint Acceleration</td><td>±0.3770 rad/s²</td><td>0.0000 rad/s²</td><td>Zero actuator shock at t₀, t_f</td></tr>
+            <tr><td>Boundary Residual</td><td>—</td><td>9.77e-15</td><td>Machine-precision A fit</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap wide reveal">
+        <table>
+          <thead><tr><th>Original File</th><th>Refactored Module</th><th>Fix / Engineering Upgrade</th></tr></thead>
+          <tbody>
+            <tr><td><code>ass1.m</code></td><td><code>quintic_trajectory.m</code></td><td>Fixed bug printing coefficients as q/v/a; replaced inv(A)*b with A and added polyval/polyder checks</td></tr>
+            <tr><td><code>ws#02.m</code></td><td><code>puma560_ik_demo.m</code></td><td>Fixed multiline *rpy2tr syntax error and added fkine verification</td></tr>
+            <tr><td><code>assignment_app.m</code></td><td><code>ManipulatorApp.m</code></td><td>Cached RigidBodyTree, native geometricJacobian singularity check, degree limits, fixed warning display</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="workshops">
+    <div class="container">
+      <h2 class="reveal">Modules, Manuals &amp; Coursework Explorer</h2>
+      <p class="sub reveal">Expand any group to inspect every source file, test script, workshop manual, and archived coursework file.</p>
+      <details class="acc reveal" open>
+        <summary><span class="num">Source</span><span>MATLAB Source Modules &amp; Tests<span class="meta">Refactored App Designer GUI, trajectory benchmarks, workshop demos, and verification scripts.</span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="acc-body"><ul class="files">
+          <li><a href="src/kinematics_app/ManipulatorApp.m">src/<wbr>kinematics_app/<wbr>ManipulatorApp.m</a></li>
+          <li><a href="src/kinematics_app/workspace_analyzer.m">src/<wbr>kinematics_app/<wbr>workspace_<wbr>analyzer.m</a></li>
+          <li><a href="src/trajectory_planning/quintic_trajectory.m">src/<wbr>trajectory_planning/<wbr>quintic_<wbr>trajectory.m</a></li>
+          <li><a href="src/trajectory_planning/cubic_vs_quintic_benchmark.m">src/<wbr>trajectory_planning/<wbr>cubic_<wbr>vs_<wbr>quintic_<wbr>benchmark.m</a></li>
+          <li><a href="src/workshops/nao_seriallink_demo.m">src/<wbr>workshops/<wbr>nao_<wbr>seriallink_<wbr>demo.m</a></li>
+          <li><a href="src/workshops/puma560_ik_demo.m">src/<wbr>workshops/<wbr>puma560_<wbr>ik_<wbr>demo.m</a></li>
+          <li><a href="tests/verify_python_sim.py">tests/<wbr>verify_<wbr>python_<wbr>sim.py</a></li>
+          <li><a href="tests/verify_kinematics.m">tests/<wbr>verify_<wbr>kinematics.m</a></li>
+          <li><a href="tests/run_demo.m">tests/<wbr>run_<wbr>demo.m</a></li>
+        </ul></div>
+      </details>
+      <details class="acc reveal">
+        <summary><span class="num">Manuals</span><span>Workshop Manuals, Reports &amp; Assignments<span class="meta">7 unique workshop/toolbox PDFs, 5 course assignment briefs, and project reports.</span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="acc-body"><ul class="files">
+          <li><a href="src/workshops/manuals/Robotics_Toolbox_Manual.pdf">Robotics_<wbr>Toolbox_<wbr>Manual.pdf</a></li>
+          <li><a href="src/workshops/manuals/Workshop_01_Robotics_Intro.pdf">Workshop_<wbr>01_<wbr>Robotics_<wbr>Intro.pdf</a></li>
+          <li><a href="src/workshops/manuals/Workshop_02_03_Pose_2D_3D.pdf">Workshop_<wbr>02_<wbr>03_<wbr>Pose_<wbr>2D_<wbr>3D.pdf</a></li>
+          <li><a href="src/workshops/manuals/Workshop_04_Complete_Simulation.pdf">Workshop_<wbr>04_<wbr>Complete_<wbr>Simulation.pdf</a></li>
+          <li><a href="src/kinematics_app/Report.pdf">src/<wbr>kinematics_app/<wbr>Report.pdf</a></li>
+          <li><a href="src/trajectory_planning/SEC.pdf">src/<wbr>trajectory_planning/<wbr>SEC.pdf</a></li>
+          <li><a href="docs/ARCHITECTURE.md">docs/<wbr>ARCHITECTURE.md</a></li>
+          <li><a href="docs/assignments/Assignment_01_Brief.pdf">Assignment_<wbr>01_<wbr>Brief.pdf</a></li>
+          <li><a href="docs/assignments/Assignment_02_Brief.pdf">Assignment_<wbr>02_<wbr>Brief.pdf</a></li>
+        </ul></div>
+      </details>
+      <details class="acc reveal">
+        <summary><span class="num">Archive</span><span>Archived Original Coursework<span class="meta">Preserved unedited university scripts for before/after comparison.</span></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="acc-body"><ul class="files">
+          <li><a href="archive/original_coursework/assignment_app.m">archive/<wbr>original_coursework/<wbr>assignment_<wbr>app.m</a></li>
+          <li><a href="archive/original_coursework/ass1.m">archive/<wbr>original_coursework/<wbr>ass1.m</a></li>
+          <li><a href="archive/original_coursework/Robot_.m">archive/<wbr>original_coursework/<wbr>Robot_<wbr>.m</a></li>
+          <li><a href="archive/original_coursework/ws%2302.m">archive/<wbr>original_coursework/<wbr>ws#02.m</a></li>
+        </ul></div>
+      </details>
+    </div>
+  </section>
+
+  <section id="breakdown">
+    <div class="container">
+      <h2 class="reveal">Folder Structure</h2>
+      <p class="sub reveal">Clean repository layout with duplicates removed and original coursework preserved under <code>archive/original_coursework/</code>.</p>
+      <div class="code-wrap tree-wrap reveal">
+        <div class="code-bar"><span class="code-label">Repository Tree</span><button class="copy" type="button">Copy</button></div>
+        <pre class="tree">Robotic-Manipulator/
+├── src/
+│   ├── kinematics_app/         (ManipulatorApp.m, workspace_analyzer.m, R2.jpg, Report.pdf, Pitch Deck)
+│   ├── trajectory_planning/    (quintic_trajectory.m, cubic_vs_quintic_benchmark.m, SEC.pdf)
+│   └── workshops/              (nao_seriallink_demo.m, puma560_ik_demo.m, manuals/)
+├── tests/                      (run_demo.m, verify_kinematics.m, verify_python_sim.py)
+├── docs/                       (ARCHITECTURE.md, assignments/)
+├── archive/original_coursework/(unedited assignment_app.m, ass1.m, Robot_.m, ws#02.m)
+├── assets/                     (screenshots/ 1440x900, thumbs/ 960x600, css/, js/)
+├── index.html
+├── README.md
+└── LICENSE</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="setup">
+    <div class="container">
+      <h2 class="reveal">Setup &amp; Demo</h2>
+      <p class="sub reveal">Run in MATLAB with Robotics System Toolbox, or verify all mathematical models immediately using Python + NumPy.</p>
+      <div class="code-wrap reveal">
+        <div class="code-bar"><span class="code-label">MATLAB Quick Start</span><button class="copy" type="button">Copy</button></div>
+        <pre class="code"><code>addpath(genpath('src'));
+run('tests/run_demo.m');   % Runs quintic/cubic benchmarks + verification suite
+app = ManipulatorApp;      % Launches interactive App Designer GUI</code></pre>
+      </div>
+      <div class="code-wrap reveal">
+        <div class="code-bar"><span class="code-label">Python Verification (No MATLAB Required)</span><button class="copy" type="button">Copy</button></div>
+        <pre class="code"><code>python tests/verify_python_sim.py</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="container">
+      <h2 class="reveal">Verification Results</h2>
+      <p class="sub reveal">All 7 mathematical verification checks passed after the final refactor.</p>
+      <div class="table-wrap wide reveal">
+        <table>
+          <thead><tr><th>Check</th><th>Input / Condition</th><th>Measured Result</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Quintic Boundary Conditions</td><td>t₀=3 s → t_f=8 s, q: 0 → π/2 rad</td><td>Max BC residual = <code>9.77e-15</code></td><td>PASS</td></tr>
+            <tr><td>Cubic vs. Quintic Benchmark</td><td>Rest-to-rest t ∈ [3, 8] s</td><td>Cubic |v|=0.4712 vs Quintic 0.5890 rad/s (0 end accel)</td><td>PASS</td></tr>
+            <tr><td>Puma 560 Forward Kinematics</td><td>q = [20°, 30°, -15°, 10°, 0°, 0°]</td><td>XYZ = (0.3161, -0.0446, 0.6382) m</td><td>PASS</td></tr>
+            <tr><td>Workspace Gate Validation</td><td>Accept (0.7,0.2,0.3); Reject (0.2,0.1,0.3)</td><td>Radial, azimuth, Z gates enforced</td><td>PASS</td></tr>
+            <tr><td>Puma 560 IK → FK Round-Trip</td><td>Target = (0.70, 0.20, 0.30) m</td><td>Position error = <code>2.20e-07 m</code></td><td>PASS</td></tr>
+            <tr><td>Manipulability &amp; Workspace</td><td>400 Monte Carlo samples</td><td>w(q_ik) = <code>0.1063</code>, max reach = 0.874 m</td><td>PASS</td></tr>
+            <tr><td>NAO_ROB 2-DOF PR Arm</td><td>q = [4.0 m, 0.3 rad]</td><td>XYZ = (2.8660, 0.0000, 4.8866) m</td><td>PASS</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <div class="container">
+      <h2 class="reveal">24 Project Figures</h2>
+      <p class="sub reveal">Click any capture to inspect the 1440×900 figure. Keyboard shortcuts: <span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">Z</span> <span class="kbd">Esc</span></p>
+      <div class="toolbar reveal">
+        <label class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Search 24 figures by title or topic…" aria-label="Search figures">
+        </label>
+        <button class="chip" type="button" data-filter="all" aria-pressed="true">All (24)</button>
+        <button class="chip" type="button" data-filter="kinematics" aria-pressed="false">Kinematics</button>
+        <button class="chip" type="button" data-filter="trajectory" aria-pressed="false">Trajectory</button>
+        <button class="chip" type="button" data-filter="workshops" aria-pressed="false">Workshops</button>
+        <button class="chip" type="button" data-filter="verification" aria-pressed="false">Verification</button>
+      </div>
+      <div class="gallery">
+        <figure class="shot reveal" data-cat="verification" data-full="assets/screenshots/01_repo_architecture.png"><button type="button" aria-label="Open Repository Architecture & Module Map"><div class="thumb"><img src="assets/thumbs/01_repo_architecture.webp" alt="Repository Architecture & Module Map" loading="lazy" width="960" height="600"></div><figcaption>01. Repository Architecture & Module Map<span>Modular separation of App Designer GUI, trajectory benchmarks, workshop labs, verification tests, and archived originals.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="kinematics" data-full="assets/screenshots/02_app_ui_mockup.png"><button type="button" aria-label="Open ManipulatorApp GUI Layout & Controls"><div class="thumb"><img src="assets/thumbs/02_app_ui_mockup.webp" alt="ManipulatorApp GUI Layout & Controls" loading="lazy" width="960" height="600"></div><figcaption>02. ManipulatorApp GUI Layout & Controls<span>App Designer interface (ManipulatorApp.m) with R2.jpg PCB backdrop and five interactive action buttons.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="kinematics" data-full="assets/screenshots/03_puma560_dh_table.png"><button type="button" aria-label="Open Puma 560 Standard Denavit–Hartenberg Table"><div class="thumb"><img src="assets/thumbs/03_puma560_dh_table.webp" alt="Puma 560 Standard Denavit–Hartenberg Table" loading="lazy" width="960" height="600"></div><figcaption>03. Puma 560 Standard Denavit–Hartenberg Table<span>6-DOF standard DH parameters used across Forward/Inverse Kinematics and Jacobian computation.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="kinematics" data-full="assets/screenshots/04_planar_pose_matrix.png"><button type="button" aria-label="Open Planar 2-Link + Z Homogeneous Pose Matrix"><div class="thumb"><img src="assets/thumbs/04_planar_pose_matrix.webp" alt="Planar 2-Link + Z Homogeneous Pose Matrix" loading="lazy" width="960" height="600"></div><figcaption>04. Planar 2-Link + Z Homogeneous Pose Matrix<span>Test input [30°, 45°, 10°, 0°] yielding a 4x4 SE(3) pose with L1 = 1 m and L2 = 1 m.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="kinematics" data-full="assets/screenshots/05_puma560_fk_3d_pose.png"><button type="button" aria-label="Open Puma 560 Forward Kinematics 3D Pose"><div class="thumb"><img src="assets/thumbs/05_puma560_fk_3d_pose.webp" alt="Puma 560 Forward Kinematics 3D Pose" loading="lazy" width="960" height="600"></div><figcaption>05. Puma 560 Forward Kinematics 3D Pose<span>Joint angles [20°, 30°, -15°, 10°, 0°, 0°] mapped to end-effector XYZ via DH forward kinematics.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="kinematics" data-full="assets/screenshots/06_workspace_boundary_polar.png"><button type="button" aria-label="Open IK Workspace Gate: Radial & Azimuth Bounds"><div class="thumb"><img src="assets/thumbs/06_workspace_boundary_polar.webp" alt="IK Workspace Gate: Radial & Azimuth Bounds" loading="lazy" width="960" height="600"></div><figcaption>06. IK Workspace Gate: Radial & Azimuth Bounds<span>Polar workspace envelope enforcing 0.5 m <= r <= 1.0 m, -90 deg <= theta <= +90 deg, and z >= 0 m.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="kinematics" data-full="assets/screenshots/07_ik_workspace_reject.png"><button type="button" aria-label="Open IK Workspace Gate Rejection Case"><div class="thumb"><img src="assets/thumbs/07_ik_workspace_reject.webp" alt="IK Workspace Gate Rejection Case" loading="lazy" width="960" height="600"></div><figcaption>07. IK Workspace Gate Rejection Case<span>Target (0.20, 0.10, 0.30) m has r = 0.2236 m < 0.50 m and is rejected before the IK solver runs.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="kinematics" data-full="assets/screenshots/08_ik_convergence_curve.png"><button type="button" aria-label="Open Damped Least-Squares IK Convergence"><div class="thumb"><img src="assets/thumbs/08_ik_convergence_curve.webp" alt="Damped Least-Squares IK Convergence" loading="lazy" width="960" height="600"></div><figcaption>08. Damped Least-Squares IK Convergence<span>Position residual drops below 1e-6 m within 40 iterations for target (0.70, 0.20, 0.30) m.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="kinematics" data-full="assets/screenshots/09_puma560_ik_3d_pose.png"><button type="button" aria-label="Open Puma 560 Inverse Kinematics 3D Solution"><div class="thumb"><img src="assets/thumbs/09_puma560_ik_3d_pose.webp" alt="Puma 560 Inverse Kinematics 3D Solution" loading="lazy" width="960" height="600"></div><figcaption>09. Puma 560 Inverse Kinematics 3D Solution<span>Solved 6-DOF joint configuration reaching (0.70, 0.20, 0.30) m with sub-micrometer residual.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="kinematics" data-full="assets/screenshots/10_singularity_jacobian_map.png"><button type="button" aria-label="Open Puma 560 Reachable Workspace & Manipulability"><div class="thumb"><img src="assets/thumbs/10_singularity_jacobian_map.webp" alt="Puma 560 Reachable Workspace & Manipulability" loading="lazy" width="960" height="600"></div><figcaption>10. Puma 560 Reachable Workspace & Manipulability<span>600-sample Monte Carlo reachability colored by Yoshikawa manipulability index w = sqrt(det(J*J^T)).</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="kinematics" data-full="assets/screenshots/11_joint_limits_envelope.png"><button type="button" aria-label="Open Puma 560 Joint Rotation Limits vs. IK Solution"><div class="thumb"><img src="assets/thumbs/11_joint_limits_envelope.webp" alt="Puma 560 Joint Rotation Limits vs. IK Solution" loading="lazy" width="960" height="600"></div><figcaption>11. Puma 560 Joint Rotation Limits vs. IK Solution<span>All six revolute joints remain safely inside RigidBodyTree PositionLimits.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="kinematics" data-full="assets/screenshots/12_semicircle_reach_anim.png"><button type="button" aria-label="Open Planar Workspace Semicircle Reach Animation"><div class="thumb"><img src="assets/thumbs/12_semicircle_reach_anim.webp" alt="Planar Workspace Semicircle Reach Animation" loading="lazy" width="960" height="600"></div><figcaption>12. Planar Workspace Semicircle Reach Animation<span>100-point arc (r = 1.0 m, theta in [0, pi]) traced by the Animation button.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="trajectory" data-full="assets/screenshots/13_quintic_boundary_system.png"><button type="button" aria-label="Open Quintic Trajectory Linear System A*a = b"><div class="thumb"><img src="assets/thumbs/13_quintic_boundary_system.webp" alt="Quintic Trajectory Linear System A*a = b" loading="lazy" width="960" height="600"></div><figcaption>13. Quintic Trajectory Linear System A*a = b<span>Boundary conditions at t0 = 3 s and tf = 8 s with solved coefficients and verified endpoint values.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="trajectory" data-full="assets/screenshots/14_quintic_position_profile.png"><button type="button" aria-label="Open Cubic vs. Quintic Trajectory Comparison"><div class="thumb"><img src="assets/thumbs/14_quintic_position_profile.webp" alt="Cubic vs. Quintic Trajectory Comparison" loading="lazy" width="960" height="600"></div><figcaption>14. Cubic vs. Quintic Trajectory Comparison<span>Quintic maintains zero endpoint acceleration (smooth jerk), whereas cubic jumps to +/-0.377 rad/s^2.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="trajectory" data-full="assets/screenshots/15_quintic_velocity_accel.png"><button type="button" aria-label="Open Quintic Velocity v(t) & Acceleration a(t)"><div class="thumb"><img src="assets/thumbs/15_quintic_velocity_accel.webp" alt="Quintic Velocity v(t) & Acceleration a(t)" loading="lazy" width="960" height="600"></div><figcaption>15. Quintic Velocity v(t) & Acceleration a(t)<span>Zero-velocity and zero-acceleration endpoints eliminate jerk spikes at t0 and tf.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="trajectory" data-full="assets/screenshots/16_quintic_phase_portrait.png"><button type="button" aria-label="Open Quintic Phase Portrait (Position vs. Velocity)"><div class="thumb"><img src="assets/thumbs/16_quintic_phase_portrait.webp" alt="Quintic Phase Portrait (Position vs. Velocity)" loading="lazy" width="960" height="600"></div><figcaption>16. Quintic Phase Portrait (Position vs. Velocity)<span>Closed smooth trajectory loop from rest at 0 rad to rest at pi/2 rad.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="workshops" data-full="assets/screenshots/17_nao_pr_arm_3d.png"><button type="button" aria-label="Open Workshop 1: NAO_ROB 2-DOF PR Manipulator"><div class="thumb"><img src="assets/thumbs/17_nao_pr_arm_3d.webp" alt="Workshop 1: NAO_ROB 2-DOF PR Manipulator" loading="lazy" width="960" height="600"></div><figcaption>17. Workshop 1: NAO_ROB 2-DOF PR Manipulator<span>SerialLink prismatic-revolute arm evaluated at q = [4.0 m, 0.3 rad].</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="workshops" data-full="assets/screenshots/18_nao_pr_workspace_envelope.png"><button type="button" aria-label="Open NAO_ROB Reachable Workspace Envelope"><div class="thumb"><img src="assets/thumbs/18_nao_pr_workspace_envelope.webp" alt="NAO_ROB Reachable Workspace Envelope" loading="lazy" width="960" height="600"></div><figcaption>18. NAO_ROB Reachable Workspace Envelope<span>Prismatic stroke d1 in [0, 5] m combined with revolute link a2 = 3 m.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="workshops" data-full="assets/screenshots/19_puma_qz_home_pose.png"><button type="button" aria-label="Open Workshop 2: Puma 560 Zero Configuration (qz)"><div class="thumb"><img src="assets/thumbs/19_puma_qz_home_pose.webp" alt="Workshop 2: Puma 560 Zero Configuration (qz)" loading="lazy" width="960" height="600"></div><figcaption>19. Workshop 2: Puma 560 Zero Configuration (qz)<span>Reference home pose q = [0, 0, 0, 0, 0, 0] rad from puma560_ik_demo.m.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="workshops" data-full="assets/screenshots/20_puma_ikine6s_target.png"><button type="button" aria-label="Open Workshop 2: Closed-Form Target Pose (0.6, 0.1, 0.0) m"><div class="thumb"><img src="assets/thumbs/20_puma_ikine6s_target.webp" alt="Workshop 2: Closed-Form Target Pose (0.6, 0.1, 0.0) m" loading="lazy" width="960" height="600"></div><figcaption>20. Workshop 2: Closed-Form Target Pose (0.6, 0.1, 0.0) m<span>Fixed ws#02.m syntax error; IK pose reaches target T = transl(0.6, 0.1, 0) * rpy2tr(0, 180, 0).</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="verification" data-full="assets/screenshots/21_code_manipulator_app.png"><button type="button" aria-label="Open Source Highlight: ManipulatorApp.m"><div class="thumb"><img src="assets/thumbs/21_code_manipulator_app.webp" alt="Source Highlight: ManipulatorApp.m" loading="lazy" width="960" height="600"></div><figcaption>21. Source Highlight: ManipulatorApp.m<span>Cached RigidBodyTree model and native Robotics System Toolbox Jacobian singularity probe.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="verification" data-full="assets/screenshots/22_code_quintic_solver.png"><button type="button" aria-label="Open Source Highlight: quintic_trajectory.m"><div class="thumb"><img src="assets/thumbs/22_code_quintic_solver.webp" alt="Source Highlight: quintic_trajectory.m" loading="lazy" width="960" height="600"></div><figcaption>22. Source Highlight: quintic_trajectory.m<span>Refactored MATLAB function using A\b solver and polyval/polyder boundary evaluation.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="verification" data-full="assets/screenshots/23_verification_suite_output.png"><button type="button" aria-label="Open Automated Verification Suite Output (7/7 Passed)"><div class="thumb"><img src="assets/thumbs/23_verification_suite_output.webp" alt="Automated Verification Suite Output (7/7 Passed)" loading="lazy" width="960" height="600"></div><figcaption>23. Automated Verification Suite Output (7/7 Passed)<span>Live execution of tests/verify_python_sim.py passing all 7 kinematics, manipulability & trajectory checks.</span></figcaption></button></figure>
+<figure class="shot reveal" data-cat="workshops" data-full="assets/screenshots/24_arm_pose_comparison_grid.png"><button type="button" aria-label="Open Multi-Pose Comparison: Home, Ready, Reach, Folded"><div class="thumb"><img src="assets/thumbs/24_arm_pose_comparison_grid.webp" alt="Multi-Pose Comparison: Home, Ready, Reach, Folded" loading="lazy" width="960" height="600"></div><figcaption>24. Multi-Pose Comparison: Home, Ready, Reach, Folded<span>Four canonical 6-DOF Puma 560 joint configurations verified in 3D space.</span></figcaption></button></figure>
+      </div>
+      <p class="empty" id="no-results">No figures match your current search or filter.</p>
+    </div>
+  </section>
+
+  <section id="author">
+    <div class="container">
+      <h2 class="reveal">Author</h2>
+      <div class="card reveal author-card">
+        <h3>Mohammad Rohaan</h3>
+        <p>BS Computer Science — FAST-NUCES</p>
+        <p>Roll no. 22I-2327</p>
+        <p><a href="https://github.com/rohaan2802" target="_blank" rel="noopener">github.com/rohaan2802</a> · <a href="mailto:m.rohaanarshad@gmail.com">m.rohaanarshad@gmail.com</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">Robotic Manipulator · MIT License · Mohammad Rohaan</div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4.5 3.5 13h5v6.5h7V13h5L12 4.5z"/></svg>
+</button>
+
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Figure viewer">
+  <div class="lb-controls">
+    <button class="lb-btn zoom" type="button" aria-label="Toggle zoom" aria-pressed="false">+</button>
+    <button class="lb-btn close" type="button" aria-label="Close viewer">&times;</button>
+  </div>
+  <button class="lb-btn prev" type="button" aria-label="Previous figure">&#8249;</button>
+  <div class="lb-stage"><img src="" alt=""></div>
+  <button class="lb-btn next" type="button" aria-label="Next figure">&#8250;</button>
+  <p></p>
+</div>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
