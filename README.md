@@ -4,7 +4,7 @@
 
 **6-DOF Puma 560 kinematics, App Designer GUI, quintic & cubic trajectory planning, Yoshikawa manipulability analysis, and 2-DOF PR workshop labs in MATLAB — backed by a 7-check Python verification suite.**
 
-[![MATLAB](https://img.shields.io/badge/MATLAB-R2024a-0076A8?style=for-the-badge&logo=mathworks&logoColor=white)](https://github.com/rohaan2802/Robotic-Manipulator)
+[![MATLAB](https://img.shields.io/badge/MATLAB-R2024a-0076A8?style=for-the-badge&logo=mathworks&logoColor=white)](https://github.com/rohaan2802/Robotic_Manipulator)
 [![Python](https://img.shields.io/badge/Python-3.14%20Verification-3776AB?style=for-the-badge&logo=python&logoColor=white)](tests/verify_python_sim.py)
 [![Puma 560](https://img.shields.io/badge/6--DOF-Puma%20560-0F766E?style=for-the-badge)](src/kinematics_app/ManipulatorApp.m)
 [![NAO_ROB](https://img.shields.io/badge/2--DOF-NAO__ROB%20PR-4338CA?style=for-the-badge)](src/workshops/nao_seriallink_demo.m)
@@ -21,9 +21,9 @@
 
 | What | Link |
 |------|------|
-| Repository | [https://github.com/rohaan2802/Robotic-Manipulator](https://github.com/rohaan2802/Robotic-Manipulator) |
-| Website (GitHub Pages) | [https://rohaan2802.github.io/Robotic-Manipulator/](https://rohaan2802.github.io/Robotic-Manipulator/) |
-| App Designer Entry Point | [https://github.com/rohaan2802/Robotic-Manipulator/blob/main/src/kinematics_app/ManipulatorApp.m](https://github.com/rohaan2802/Robotic-Manipulator/blob/main/src/kinematics_app/ManipulatorApp.m) |
+| Repository | [https://github.com/rohaan2802/Robotic_Manipulator](https://github.com/rohaan2802/Robotic_Manipulator) |
+| Website (GitHub Pages) | [https://rohaan2802.github.io/Robotic_Manipulator/](https://rohaan2802.github.io/Robotic_Manipulator/) |
+| App Designer Entry Point | [https://github.com/rohaan2802/Robotic_Manipulator/blob/main/src/kinematics_app/ManipulatorApp.m](https://github.com/rohaan2802/Robotic_Manipulator/blob/main/src/kinematics_app/ManipulatorApp.m) |
 
 ---
 
@@ -148,7 +148,7 @@ For rest-to-rest motion from $q(3) = 0$ to $q(8) = \pi/2\text{ rad}$ ($v_0 = 2\t
 ## Folder Structure
 
 ```text
-Robotic-Manipulator/
+Robotic_Manipulator/
 ├── src/
 │   ├── kinematics_app/
 │   │   ├── ManipulatorApp.m
